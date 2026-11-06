@@ -9,24 +9,7 @@ function CadastroMaterial() {
   const [quantidade, setQuantidade] = useState("");
   const [erro, setErro] = useState("");
 
-  // Valida a quantidade: retorna uma mensagem de erro ou null se estiver válida.
-  // A quantidade não pode ser negativa e precisa ser um número inteiro.
-  function validarQuantidade(valorQuantidade: string): string | null {
-    if (valorQuantidade.trim() === "") {
-      return "Informe a quantidade.";
-    }
-    const numero = Number(valorQuantidade);
-    if (Number.isNaN(numero)) {
-      return "Informe uma quantidade válida.";
-    }
-    if (numero < 0) {
-      return "A quantidade não pode ser negativa.";
-    }
-    if (!Number.isInteger(numero)) {
-      return "A quantidade deve ser um número inteiro.";
-    }
-    return null;
-  }
+
 
   // Impede que um valor negativo seja digitado no campo de quantidade.
   function handleQuantidadeChange(novoValor: string) {
@@ -50,11 +33,7 @@ function CadastroMaterial() {
       setErro("Informe um valor válido.");
       return;
     }
-    const erroQuantidade = validarQuantidade(quantidade);
-    if (erroQuantidade) {
-      setErro(erroQuantidade);
-      return;
-    }
+    
     const quantidadeNum = Number(quantidade);
     salvarMaterial({ nome: nome.trim(), valor: valorNum, quantidade: quantidadeNum });
     navigate("/materiais");
@@ -89,8 +68,8 @@ function CadastroMaterial() {
               id="material-valor"
               type="number"
               placeholder="0,00"
-              step="0.01"
               min="0"
+              step="0.01"
               value={valor}
               onChange={(e) => setValor(e.target.value)}
             />
