@@ -11,16 +11,6 @@ function CadastroMaterial() {
 
 
 
-  // Impede que um valor negativo seja digitado no campo de quantidade.
-  function handleQuantidadeChange(novoValor: string) {
-    if (novoValor.includes("-") || Number(novoValor) < 0) {
-      setErro("A quantidade não pode ser negativa.");
-      return;
-    }
-    setErro("");
-    setQuantidade(novoValor);
-  }
-
   // Função para lidar com o envio do formulário.
   // Ela verifica se os campos "nome", "valor" e "quantidade" estão preenchidos corretamente e, se não estiverem, define uma mensagem de erro.
   function handleSubmit() {
@@ -28,6 +18,8 @@ function CadastroMaterial() {
       setErro("Informe o nome do material.");
       return;
     }
+
+    
     const valorNum = Number(valor.replace(",", "."));
     if (valor === "" || Number.isNaN(valorNum) || valorNum < 0) {
       setErro("Informe um valor válido.");
@@ -84,10 +76,6 @@ function CadastroMaterial() {
               min="0"
               step="1"
               value={quantidade}
-              onKeyDown={(e) => {
-                if (e.key === "-") e.preventDefault();
-              }}
-              onChange={(e) => handleQuantidadeChange(e.target.value)}
             />
           </div>
 
