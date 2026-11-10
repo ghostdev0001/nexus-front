@@ -10,35 +10,10 @@ function CadastroMaterial() {
   const [erro, setErro] = useState("");
 
 
-
-  // Função para lidar com o envio do formulário.
-  // Ela verifica se os campos "nome", "valor" e "quantidade" estão preenchidos corretamente e, se não estiverem, define uma mensagem de erro.
-  function handleSubmit() {
-    if (!nome.trim()) {
-      setErro("Informe o nome do material.");
-      return;
-    }
-
-    
-    const valorNum = Number(valor.replace(",", "."));
-    if (valor === "" || Number.isNaN(valorNum) || valorNum < 0) {
-      setErro("Informe um valor válido.");
-      return;
-    }
-    
-    const quantidadeNum = Number(quantidade);
-    salvarMaterial({ nome: nome.trim(), valor: valorNum, quantidade: quantidadeNum });
-    navigate("/materiais");
-  }
-
   return (
     <main className="pagina-cadastro">
       <form
         className="cartao-cadastro"
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSubmit();
-        }}
       >
         <h1>Cadastrar material</h1>
 
@@ -48,6 +23,7 @@ function CadastroMaterial() {
             <input
               id="material-nome"
               type="text"
+              required
               placeholder="Digite o nome do material"
               value={nome}
               onChange={(e) => setNome(e.target.value)}
@@ -59,6 +35,7 @@ function CadastroMaterial() {
             <input
               id="material-valor"
               type="number"
+              required
               placeholder="0,00"
               min="0"
               step="0.01"
@@ -72,23 +49,12 @@ function CadastroMaterial() {
             <input
               id="material-quantidade"
               type="number"
+              required
               placeholder="0"
               min="0"
               step="1"
               value={quantidade}
             />
-          </div>
-
-          <div className="campo">
-            <span id="foto-label">Foto do material</span>
-
-            <div
-              className="quadro-foto"
-              role="img"
-              aria-labelledby="foto-label"
-            >
-              <span>Espaço para foto</span>
-            </div>
           </div>
         </div>
 
