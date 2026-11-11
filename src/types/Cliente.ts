@@ -7,6 +7,8 @@ export interface Cliente {
   email: string;
   tipo: TipoCliente;
   criadoEm: string;
+  cnpj: number;
+  limiteCredito: number;
 }
 
 export type NovoCliente = Omit<Cliente, "id" | "criadoEm">;

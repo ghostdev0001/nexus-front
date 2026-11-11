@@ -21,6 +21,20 @@ const normalizar = (texto?: string | null): string =>
 
 const termo = normalizar(busca);
 
+// CNPJ é salvo como número, então zeros à esquerda se perdem: completa até 14 dígitos e aplica a máscara.
+const formatarCnpj = (cnpj?: number): string => {
+  if (!cnpj) return "—";
+  return String(cnpj)
+    .padStart(14, "0")
+    .replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+};
+
+// Formata o limite de crédito como moeda (R$ 1.234,56).
+const formatarMoeda = (valor?: number): string =>
+  valor == null
+    ? "—"
+    : valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
 // Filtra por nome ou e-mail (busca vazia mostra todos)
 const filtrados = clientes.filter(
   (c) =>
@@ -69,9 +83,11 @@ function handleRemover(cliente: Cliente) {
               <thead>
                 <tr>
                   <th>Nome</th>
+                  <th>CNPJ</th>
                   <th>Telefone</th>
                   <th>Email</th>
                   <th>Tipo</th>
+                  <th>Limite de crédito</th>
                   <th>Cadastrado em</th>
                   <th aria-label="Ações"></th>
                 </tr>
@@ -80,6 +96,7 @@ function handleRemover(cliente: Cliente) {
                 {filtrados.map((cliente) => (
                   <tr key={cliente.id}>
                     <td>{cliente.nome}</td>
+                    <td>{formatarCnpj(cliente.cnpj)}</td>
                     <td>{cliente.telefone || "—"}</td>
                     <td>{cliente.email || "—"}</td>
                     <td>
@@ -87,6 +104,7 @@ function handleRemover(cliente: Cliente) {
                         {cliente.tipo === "vip" ? "VIP" : "Básico"}
                       </span>
                     </td>
+                    <td>{formatarMoeda(cliente.limiteCredito)}</td>
                     <td>{new Date(cliente.criadoEm).toLocaleDateString("pt-BR")}</td>
                     <td>
                       <button

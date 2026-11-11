@@ -4,34 +4,44 @@ import type { NovoCliente } from "../../types/Cliente.ts";
 import { salvarCliente } from "../../services/clienteStorage.ts";
 
 
-//
-const VAZIO: NovoCliente = { nome: "", telefone: "", email: "", tipo: "basico" };
+// Valor inicial do formulário, com campos vazios e tipo padrão "basico".
+const VAZIO: NovoCliente = { nome: "", telefone: "", email: "", tipo: "basico", cnpj: 0, limiteCredito: 0 };
 
+// Aplica a máscara de CNPJ (00.000.000/0000-00) conforme o usuário digita.
 
-// Componente para cadastro de clientes
-// Ele renderiza um formulário com campos para nome, telefone, email e tipo do cliente,
-// e possui funções para atualizar o estado do formulário e lidar com o envio do formulário.
+function formatarCnpj(digitos: string): string {
+  return digitos
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d)/, "$1-$2");
+}
+
 function CadastroCliente() {
   const navigate = useNavigate();
   const [form, setForm] = useState<NovoCliente>(VAZIO);
   const [erro, setErro] = useState("");
 
+  const [cnpj, setCnpj] = useState("");
 
-  // Função para atualizar o estado do formulário sempre que um cliente digitar algo em um campo de entrada. 
-  // Ela recebe o nome do campo e o valor digitado, e atualiza o estado do formulário com o novo valor.
   function atualizar<K extends keyof NovoCliente>(campo: K, valor: NovoCliente[K]) {
     setForm((atual) => ({ ...atual, [campo]: valor }));
   }
 
-  // Função para lidar com o envio do formulário. 
-  // Ela verifica se o campo "nome" está vazio e, se estiver, define uma mensagem de erro.
+  // Mantém só os dígitos (máx. 14) e aplica a máscara de CNPJ.
+  function handleCnpjChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const apenasDigitos = event.target.value.replace(/\D/g, "").slice(0, 14);
+    setCnpj(apenasDigitos);
+  }
+
   function handleSubmit() {
     if (!form.nome.trim()) {
       setErro("Informe o nome do cliente.");
       return;
     }
-    salvarCliente({ ...form, nome: form.nome.trim(), email: form.email.trim() });
+    salvarCliente({ ...form, nome: form.nome.trim(), email: form.email.trim(), cnpj: Number(cnpj), limiteCredito: form.limiteCredito });
     navigate("/clientes");
+
   }
 
   return (
@@ -49,6 +59,7 @@ function CadastroCliente() {
             <input
               id="cliente-nome"
               type="text"
+              required
               placeholder="Digite o nome do cliente"
               value={form.nome}
               onChange={(e) => atualizar("nome", e.target.value)}
@@ -60,9 +71,38 @@ function CadastroCliente() {
             <input
               id="cliente-telefone"
               type="tel"
+              required
               placeholder="(00) 00000-0000"
               value={form.telefone}
               onChange={(e) => atualizar("telefone", e.target.value)}
+            />
+          </div>
+
+          <div className="campo">
+            <label htmlFor="cliente-cnpj">CNPJ</label>
+            <input
+              id="cliente-cnpj"
+              type="text"
+              required
+              inputMode="numeric"
+              maxLength={18}
+              placeholder="00.000.000/0000-00"
+              value={formatarCnpj(cnpj)}
+              onChange={handleCnpjChange}
+            />
+          </div>
+
+          <div className="campo">
+            <label htmlFor="cliente-limite">Limite de Crédito (R$)</label>
+            <input
+              id="cliente-limite"
+              type="number"
+              required
+              inputMode="decimal"
+              placeholder="0,00"
+              step="0.01"
+              value={form.limiteCredito || ""}
+              onChange={(e) => atualizar("limiteCredito", parseFloat(e.target.value) || 0)}
             />
           </div>
 
@@ -71,6 +111,7 @@ function CadastroCliente() {
             <input
               id="cliente-email"
               type="email"
+              required
               placeholder="cliente@exemplo.com"
               value={form.email}
               onChange={(e) => atualizar("email", e.target.value)}
@@ -105,5 +146,7 @@ function CadastroCliente() {
     </main>
   );
 }
+
+
 
 export default CadastroCliente;

@@ -16,6 +16,8 @@ function gravar(clientes: Cliente[]) {
 }
 
 export function salvarCliente(dados: NovoCliente): Cliente {
+  console.log("Dados recebidos para salvar:", dados);
+  console.log("Tipo de cnpj:", typeof dados.cnpj);
   const cliente: Cliente = {
     ...dados,
     id: crypto.randomUUID(),
