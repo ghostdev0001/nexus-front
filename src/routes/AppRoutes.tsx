@@ -4,6 +4,8 @@ import CadastroCliente from "../pages/cliente/CadastroCliente.tsx";
 import ListarCliente from "../pages/cliente/ListarCliente.tsx";
 import CadastroMaterial from "../pages/material/CadastroMaterial.tsx";
 import ListarMaterial from "../pages/material/ListarMaterial.tsx";
+import CadastroPedido from "../pages/pedido/CadastroPedido.tsx";
+import ListarPedido from "../pages/pedido/ListarPedido.tsx";
 
 function AppRoutes() {
     return(
@@ -14,6 +16,8 @@ function AppRoutes() {
                 <Route path="/clientes/novo" element={<CadastroCliente />}/>
                 <Route path="/materiais" element={<ListarMaterial />}/>
                 <Route path="/materiais/novo" element={<CadastroMaterial />}/>
+                <Route path="/pedidos" element={<ListarPedido />}/>
+                <Route path="/pedidos/novo" element={<CadastroPedido />}/>
             </Routes>
         </>
     );

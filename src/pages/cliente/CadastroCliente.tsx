@@ -3,11 +3,7 @@ import { useNavigate } from "react-router";
 import type { NovoCliente } from "../../types/Cliente.ts";
 import { salvarCliente } from "../../services/clienteStorage.ts";
 
-
-// Valor inicial do formulário, com campos vazios e tipo padrão "basico".
 const VAZIO: NovoCliente = { nome: "", telefone: "", email: "", tipo: "basico", cnpj: 0, limiteCredito: 0 };
-
-// Aplica a máscara de CNPJ (00.000.000/0000-00) conforme o usuário digita.
 
 function formatarCnpj(digitos: string): string {
   return digitos
@@ -28,7 +24,6 @@ function CadastroCliente() {
     setForm((atual) => ({ ...atual, [campo]: valor }));
   }
 
-  // Mantém só os dígitos (máx. 14) e aplica a máscara de CNPJ.
   function handleCnpjChange(event: React.ChangeEvent<HTMLInputElement>) {
     const apenasDigitos = event.target.value.replace(/\D/g, "").slice(0, 14);
     setCnpj(apenasDigitos);

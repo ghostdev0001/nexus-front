@@ -1,6 +1,6 @@
 # Nexus Front
 
-Front-end do Nexus, feito com React, TypeScript e Vite. Por enquanto tem cadastro e listagem de **clientes** e **materiais**.
+Front-end do Nexus, feito com React, TypeScript e Vite. Por enquanto tem cadastro e listagem de **clientes**, **materiais** e **pedidos**.
 
 ## Como rodar
 
@@ -21,7 +21,8 @@ src/
 ├── components/   # componentes reutilizáveis (ex.: Header)
 ├── pages/        # telas, agrupadas por entidade
 │   ├── cliente/
-│   └── material/
+│   ├── material/
+│   └── pedido/
 ├── routes/       # mapeamento de URLs para páginas
 ├── services/     # leitura e gravação dos dados
 └── types/        # formato dos dados (tipos TypeScript)
@@ -67,7 +68,7 @@ Ter os tipos em um lugar só garante que, ao adicionar ou mudar um campo, o comp
 
 [`src/services/`](src/services/) concentra o acesso aos dados: listar, salvar e remover. As páginas chamam essas funções e não sabem onde nem como os dados são guardados.
 
-Hoje cada service grava no `localStorage`, usando uma chave por entidade (`nexus:clientes`, `nexus:materiais`). Todos seguem o mesmo padrão:
+Hoje cada service grava no `localStorage`, usando uma chave por entidade (`nexus:clientes`, `nexus:materiais`, `nexus:pedidos`). Todos seguem o mesmo padrão:
 
 | Função | O que faz |
 | --- | --- |
@@ -89,12 +90,53 @@ Hoje cada service grava no `localStorage`, usando uma chave por entidade (`nexus
 | `/clientes/novo` | `CadastroCliente` |
 | `/materiais` | `ListarMaterial` |
 | `/materiais/novo` | `CadastroMaterial` |
+| `/pedidos` | `ListarPedido` |
+| `/pedidos/novo` | `CadastroPedido` |
+
+Cada entidade também tem um menu no [`Header`](src/components/Header.tsx), com os links de cadastro e listagem. Para adicionar um menu, inclua um item no array `menus`.
+
+## Pedidos
+
+Um pedido liga um **cliente** a um ou mais **materiais**. Por isso, a tela de cadastro só abre o formulário se já existir pelo menos um cliente e um material cadastrados; caso contrário, mostra um aviso com link para o cadastro que falta.
+
+### Campos
+
+| Campo | Tipo | Observação |
+| --- | --- | --- |
+| `clienteId` / `nomeCliente` | `string` | Cliente escolhido no select. |
+| `itens` | `ItemPedido[]` | Materiais do pedido (veja abaixo). |
+| `valorTotal` | `number` | Soma de `valorUnitario × quantidade` de todos os itens. |
+| `dataEmissao` | `string` (`"AAAA-MM-DD"`) | Vem preenchida com a data de hoje. |
+| `dataVencimento` | `string` (`"AAAA-MM-DD"`) | Obrigatória. |
+| `estadoPedido` | `"APROVADO" \| "PENDENTE" \| "CANCELADO"` | Padrão: `PENDENTE`. |
+| `formaPagamento` | `"LIMITE" \| "DINHEIRO" \| "PIX"` | Padrão: `PIX`. |
+
+Cada item (`ItemPedido`) guarda `materialId`, `nomeMaterial`, `valorUnitario` e `quantidade`. O nome e o valor do material são **copiados** para o pedido no momento do cadastro: se o material for alterado ou removido depois, o pedido continua mostrando os dados da época da venda.
+
+### Regras do cadastro
+
+- O cliente é obrigatório.
+- O pedido precisa ter **pelo menos um item**.
+- A quantidade de cada item deve ser um número inteiro maior que zero.
+- Adicionar um material que já está no pedido **soma a quantidade** na linha existente, em vez de criar uma linha duplicada.
+- Data de emissão e data de vencimento são obrigatórias, e o **vencimento não pode ser anterior à emissão**.
+- Com forma de pagamento **`LIMITE`**, o total do pedido não pode ultrapassar o `limiteCredito` do cliente.
+
+Depois de salvar ou cancelar, a tela volta para a listagem (`/pedidos`).
+
+### Listagem
+
+- Busca pelo nome do cliente (ignora acentos e maiúsculas) e filtro por estado.
+- A coluna **Itens** mostra só o primeiro material e um contador `+N` com os demais; clicar no item expande a lista completa com as quantidades.
+- O estado aparece como etiqueta colorida: verde para aprovado, amarelo para pendente e vermelho para cancelado.
+- O botão **Remover** pede confirmação antes de apagar o pedido.
 
 ## Adicionando uma nova entidade
 
-Exemplo com `Pedido`:
+Exemplo com `Fornecedor`:
 
-1. **Tipo:** crie `src/types/Pedido.ts` com `interface Pedido` e `type NovoPedido = Omit<Pedido, "id" | "criadoEm">`.
-2. **Service:** crie `src/services/pedidoStorage.ts` com `listarPedidos`, `salvarPedido` e `removerPedido`, usando a chave `nexus:pedidos`.
-3. **Páginas:** crie `src/pages/pedido/ListarPedido.tsx` e `CadastroPedido.tsx`, que chamam o service.
-4. **Rotas:** registre `/pedidos` e `/pedidos/novo` em `AppRoutes.tsx`.
+1. **Tipo:** crie `src/types/Fornecedor.ts` com `interface Fornecedor` e `type NovoFornecedor = Omit<Fornecedor, "id" | "criadoEm">`.
+2. **Service:** crie `src/services/fornecedorStorage.ts` com `listarFornecedores`, `salvarFornecedor` e `removerFornecedor`, usando a chave `nexus:fornecedores`.
+3. **Páginas:** crie `src/pages/fornecedor/ListarFornecedor.tsx` e `CadastroFornecedor.tsx`, que chamam o service.
+4. **Rotas:** registre `/fornecedores` e `/fornecedores/novo` em `AppRoutes.tsx`.
+5. **Menu:** adicione o item no array `menus` do `Header.tsx`.

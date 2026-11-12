@@ -18,6 +18,14 @@ const menus = [
       { to: "/materiais", texto: "Listar materiais" },
     ],
   },
+  {
+    id: "pedidos",
+    titulo: "Pedido",
+    links: [
+      { to: "/pedidos/novo", texto: "Cadastrar pedido" },
+      { to: "/pedidos", texto: "Listar pedidos" },
+    ],
+  },
 ];
 
 function Header() {
