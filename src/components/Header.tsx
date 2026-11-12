@@ -19,6 +19,14 @@ const menus = [
     ],
   },
   {
+    id: "gerentes",
+    titulo: "Gerentes",
+    links: [
+      { to: "/gerentes/novo", texto: "Cadastrar gerente" },
+      { to: "/gerentes", texto: "Listar gerentes" },
+    ],
+  },
+  {
     id: "pedidos",
     titulo: "Pedido",
     links: [
