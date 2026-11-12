@@ -1,6 +1,6 @@
 # Nexus Front
 
-Front-end do Nexus, feito com React, TypeScript e Vite. Por enquanto tem cadastro e listagem de **clientes**, **materiais** e **pedidos**.
+Front-end do Nexus, feito com React, TypeScript e Vite. Por enquanto tem cadastro e listagem de **clientes**, **materiais**, **gerentes** e **pedidos**.
 
 ## Como rodar
 
@@ -21,6 +21,7 @@ src/
 ├── components/   # componentes reutilizáveis (ex.: Header)
 ├── pages/        # telas, agrupadas por entidade
 │   ├── cliente/
+│   ├── gerente/
 │   ├── material/
 │   └── pedido/
 ├── routes/       # mapeamento de URLs para páginas
@@ -68,7 +69,7 @@ Ter os tipos em um lugar só garante que, ao adicionar ou mudar um campo, o comp
 
 [`src/services/`](src/services/) concentra o acesso aos dados: listar, salvar e remover. As páginas chamam essas funções e não sabem onde nem como os dados são guardados.
 
-Hoje cada service grava no `localStorage`, usando uma chave por entidade (`nexus:clientes`, `nexus:materiais`, `nexus:pedidos`). Todos seguem o mesmo padrão:
+Hoje cada service grava no `localStorage`, usando uma chave por entidade (`nexus:clientes`, `nexus:materiais`, `nexus:gerentes`, `nexus:pedidos`). Todos seguem o mesmo padrão:
 
 | Função | O que faz |
 | --- | --- |
@@ -90,10 +91,34 @@ Hoje cada service grava no `localStorage`, usando uma chave por entidade (`nexus
 | `/clientes/novo` | `CadastroCliente` |
 | `/materiais` | `ListarMaterial` |
 | `/materiais/novo` | `CadastroMaterial` |
+| `/gerentes` | `ListarGerentes` |
+| `/gerentes/novo` | `CadastroGerente` |
 | `/pedidos` | `ListarPedido` |
 | `/pedidos/novo` | `CadastroPedido` |
 
 Cada entidade também tem um menu no [`Header`](src/components/Header.tsx), com os links de cadastro e listagem. Para adicionar um menu, inclua um item no array `menus`.
+
+## Gerentes
+
+Cadastro simples, sem dependência de outras entidades. Os dados ficam na chave `nexus:gerentes`.
+
+### Campos
+
+| Campo | Tipo | Observação |
+| --- | --- | --- |
+| `nome` | `string` | Obrigatório. |
+| `email` | `string` | Obrigatório. |
+| `telefone` | `string` | Obrigatório. |
+| `cpf` | `number` | Obrigatório. Guardado só com os dígitos. |
+
+### Cadastro e listagem
+
+- No formulário, o CPF aceita só dígitos (até 11) e é formatado como `000.000.000-00` enquanto se digita.
+- O CPF é salvo como `number`, então **zeros à esquerda se perdem** (`012...` vira `12...`). A listagem completa os zeros com `padStart(11, "0")` antes de formatar.
+- A listagem tem busca pelo nome (ignora acentos e maiúsculas) e mostra nome, e-mail, telefone, CPF e data de cadastro.
+- O botão **Remover** pede confirmação antes de apagar o gerente.
+
+Depois de salvar ou cancelar, a tela volta para a listagem (`/gerentes`).
 
 ## Pedidos
 

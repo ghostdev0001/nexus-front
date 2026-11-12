@@ -6,6 +6,13 @@ import {
   removerGerente,
 } from "../../services/gerenteStorage.ts";
 
+// CPF é salvo como number, então zeros à esquerda se perdem; aqui restauramos e formatamos.
+function formatarCpf(cpf: number | string): string {
+  return String(cpf)
+    .padStart(11, "0")
+    .replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
+}
+
 function ListarGerentes() {
   const [gerentes, setGerentes] = useState<Gerente[]>(listarGerentes);
   const [busca, setBusca] = useState("");
@@ -18,7 +25,7 @@ function ListarGerentes() {
   // Filtra por nome (busca vazia mostra todos)
   const filtrados = gerentes.filter((m) => normalizar(m.nome).includes(termo));
 
-  // Função para remover um material da lista.
+  // Função para remover um gerente da lista.
   function handleRemover(gerente: Gerente) {
     if (!confirm(`Remover o gerente "${gerente.nome}"?`)) return;
     removerGerente(gerente.id);
@@ -71,7 +78,7 @@ function ListarGerentes() {
                     <td>{gerente.nome}</td>
                     <td>{gerente.email}</td>
                     <td>{gerente.telefone}</td>
-                    <td>{gerente.cpf}</td>
+                    <td>{formatarCpf(gerente.cpf)}</td>
                     <td>
                       {new Date(gerente.criadoEm).toLocaleDateString("pt-BR")}
                     </td>

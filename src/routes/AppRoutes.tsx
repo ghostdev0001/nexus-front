@@ -18,8 +18,8 @@ function AppRoutes() {
         <Route path="/clientes/novo" element={<CadastroCliente />} />
         <Route path="/materiais" element={<ListarMaterial />} />
         <Route path="/materiais/novo" element={<CadastroMaterial />} />
+        <Route path="/gerentes" element={<ListarGerentes />} />
         <Route path="/gerentes/novo" element={<CadastroGerente />} />
-        <Route path="/gerentes/novo" element={<ListarGerentes />} />
         <Route path="/pedidos" element={<ListarPedido />} />
         <Route path="/pedidos/novo" element={<CadastroPedido />} />
       </Routes>
