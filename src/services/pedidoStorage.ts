@@ -28,3 +28,11 @@ export function salvarPedido(dados: NovoPedido): Pedido {
 export function removerPedido(id: string) {
   gravar(listarPedidos().filter((p) => p.id !== id));
 }
+
+export function buscarPedido(id: string): Pedido | undefined {
+  return listarPedidos().find((p) => p.id === id);
+}
+
+export function alterarEstadoPedido(id: string, estadoPedido: Pedido["estadoPedido"]) {
+  gravar(listarPedidos().map((p) => (p.id === id ? { ...p, estadoPedido } : p)));
+}

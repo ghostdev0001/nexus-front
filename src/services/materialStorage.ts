@@ -28,3 +28,11 @@ export function salvarMaterial(dados: NovoMaterial): Material {
 export function removerMaterial(id: string) {
   gravar(listarMateriais().filter((m) => m.id !== id));
 }
+
+export function buscarMaterial(id: string): Material | undefined {
+  return listarMateriais().find((m) => m.id === id);
+}
+
+export function atualizarMaterial(id: string, dados: NovoMaterial) {
+  gravar(listarMateriais().map((m) => (m.id === id ? { ...m, ...dados } : m)));
+}

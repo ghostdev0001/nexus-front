@@ -16,8 +16,6 @@ function gravar(clientes: Cliente[]) {
 }
 
 export function salvarCliente(dados: NovoCliente): Cliente {
-  console.log("Dados recebidos para salvar:", dados);
-  console.log("Tipo de cnpj:", typeof dados.cnpj);
   const cliente: Cliente = {
     ...dados,
     id: crypto.randomUUID(),
@@ -29,4 +27,12 @@ export function salvarCliente(dados: NovoCliente): Cliente {
 
 export function removerCliente(id: string) {
   gravar(listarClientes().filter((c) => c.id !== id));
+}
+
+export function buscarCliente(id: string): Cliente | undefined {
+  return listarClientes().find((c) => c.id === id);
+}
+
+export function atualizarCliente(id: string, dados: NovoCliente) {
+  gravar(listarClientes().map((c) => (c.id === id ? { ...c, ...dados } : c)));
 }

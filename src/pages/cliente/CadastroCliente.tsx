@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { NovoCliente } from "../../types/Cliente.ts";
 import { salvarCliente } from "../../services/clienteStorage.ts";
+import { Botao, CabecalhoPagina } from "../../design/index.ts";
 
 const VAZIO: NovoCliente = { nome: "", telefone: "", email: "", tipo: "basico", cnpj: 0, limiteCredito: 0 };
 
@@ -48,6 +49,11 @@ function CadastroCliente() {
           handleSubmit();
         }}
       >
+        <CabecalhoPagina
+          titulo="Novo cliente"
+          descricao="Preencha os dados do cliente. O limite de crédito vale para pedidos pagos no limite."
+        />
+
         <div className="campos-cadastro">
           <div className="campo">
             <label htmlFor="cliente-nome">Nome</label>
@@ -129,19 +135,17 @@ function CadastroCliente() {
         {erro && <p className="mensagem-erro">{erro}</p>}
 
         <div className="acoes-cadastro">
-          <button type="button" className="botao-secundario" onClick={() => navigate("/clientes")}>
+          <Botao variante="secundario" onClick={() => navigate("/clientes")}>
             Cancelar
-          </button>
+          </Botao>
 
-          <button type="submit" className="botao-principal">
-            Cadastrar cliente
-          </button>
+          <Botao type="submit">
+            Salvar cliente
+          </Botao>
         </div>
       </form>
     </main>
   );
 }
-
-
 
 export default CadastroCliente;

@@ -1,10 +1,14 @@
+import { CabecalhoPagina } from "../design/index.ts";
+
 function Home() {
-    return (
-        <main>
-            <h1>Pagina Inicial</h1>
-            <p>Bem-vindo ao Frontend Nexus!</p>
-        </main>
-    )
+  return (
+    <main className="pagina-inicio">
+      <CabecalhoPagina
+        titulo="Olá!"
+        descricao="Seja bem-vindo(a) ao sistema de gestão de pedidos da nexus!"
+      />
+    </main>
+  );
 }
 
 export default Home;

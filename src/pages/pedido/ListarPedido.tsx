@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import type { EstadoPedido, FormaPagamento, ItemPedido, Pedido } from "../../types/Pedido.ts";
 import { listarPedidos, removerPedido } from "../../services/pedidoStorage.ts";
+import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
+import { usePerfil } from "../../perfil/PerfilContext.ts";
 
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -29,8 +30,6 @@ const normalizar = (texto?: string | null): string =>
     .toLowerCase()
     .trim();
 
-// Mostra só o primeiro item e "+N" para os demais; clicar expande a lista completa.
-// Com um único item, mostra direto, sem expandir.
 function ResumoItens({ itens }: { itens: ItemPedido[] }) {
   if (itens.length === 0) return <>—</>;
 
@@ -60,10 +59,10 @@ function ListarPedido() {
   const [pedidos, setPedidos] = useState<Pedido[]>(listarPedidos);
   const [busca, setBusca] = useState("");
   const [estado, setEstado] = useState<EstadoPedido | "">("");
+  const { pode } = usePerfil();
 
   const termo = normalizar(busca);
 
-  // Filtra pelo nome do cliente e pelo estado (vazio mostra todos).
   const filtrados = pedidos.filter(
     (p) => normalizar(p.nomeCliente).includes(termo) && (!estado || p.estadoPedido === estado),
   );
@@ -77,12 +76,11 @@ function ListarPedido() {
   return (
     <main className="pagina-lista">
       <section className="cartao-lista">
-        <div className="lista-topo">
-          <h1>Pedidos</h1>
-          <Link className="botao-principal" to="/pedidos/novo">
-            Novo pedido
-          </Link>
-        </div>
+        <CabecalhoPagina
+          titulo="Pedidos"
+          descricao="Acompanhe os pedidos e o estado de cada venda."
+          acao={<BotaoLink to="/pedidos/novo">Novo pedido</BotaoLink>}
+        />
 
         <div className="filtros-lista">
           <div className="campo">
@@ -149,13 +147,19 @@ function ListarPedido() {
                       </span>
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        className="botao-remover"
-                        onClick={() => handleRemover(pedido)}
-                      >
-                        Remover
-                      </button>
+                      <div className="acoes-linha">
+                        <BotaoLink variante="secundario" to={`/pedidos/${pedido.id}`}>
+                          Ver detalhes
+                        </BotaoLink>
+                        {pode("pedido:remover") && (
+                          <Botao
+                            variante="perigo"
+                            onClick={() => handleRemover(pedido)}
+                          >
+                            Remover
+                          </Botao>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

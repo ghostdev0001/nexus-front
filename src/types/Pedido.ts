@@ -15,8 +15,8 @@ export interface Pedido {
   nomeCliente: string;
   itens: ItemPedido[];
   valorTotal: number;
-  dataEmissao: string; // "AAAA-MM-DD"
-  dataVencimento: string; // "AAAA-MM-DD"
+  dataEmissao: string;
+  dataVencimento: string;
   estadoPedido: EstadoPedido;
   formaPagamento: FormaPagamento;
   criadoEm: string;

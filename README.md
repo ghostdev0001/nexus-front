@@ -18,7 +18,8 @@ npm run preview   # serve o build localmente
 
 ```
 src/
-├── components/   # componentes reutilizáveis (ex.: Header)
+├── components/   # componentes de layout (ex.: Header)
+├── design/       # tokens de cor/fonte e componentes visuais (Botao, CabecalhoPagina...)
 ├── pages/        # telas, agrupadas por entidade
 │   ├── cliente/
 │   ├── gerente/
@@ -79,6 +80,35 @@ Hoje cada service grava no `localStorage`, usando uma chave por entidade (`nexus
 | `gravar(lista)` | Função interna (não exportada) que serializa e salva a lista. |
 
 **Por que essa camada existe:** quando houver uma API, basta reescrever os services (por exemplo, trocar o `localStorage` por `fetch`), sem mexer nas telas. A única mudança nas páginas será tratar o retorno assíncrono (`async`/`await`). Regras como a geração de `id` e da data também ficam em um único ponto.
+
+### Design
+
+[`src/design/`](src/design/) concentra a identidade visual: cores, fontes e os componentes básicos de interface.
+
+| Arquivo | O que tem |
+| --- | --- |
+| `tokens.css` | Variáveis de cor, fonte, raio e sombra (`--cor-primaria`, `--fonte-base`...). É o único lugar com valores de cor. |
+| `componentes.css` | Estilos dos componentes da pasta. |
+| `Botao.tsx` | Botão com `variante` `"principal"` (padrão), `"secundario"` ou `"perigo"`. Usa `type="button"` por padrão. |
+| `BotaoLink.tsx` | `Link` do React Router com a aparência do `Botao`. |
+| `CabecalhoPagina.tsx` | Título da tela (`titulo`), descrição curta opcional (`descricao`) e ação principal opcional (`acao`). |
+| `index.ts` | Reexporta tudo o que a pasta oferece. |
+
+**Regras de importação e exportação:**
+
+- Cada componente tem **um arquivo** e usa `export default`. Os tipos das props são exportados com nome (`export interface BotaoProps`).
+- O `index.ts` reexporta cada componente com nome: `export { default as Botao } from "./Botao.tsx";`.
+- As telas importam **sempre pelo `index.ts`**, nunca direto do arquivo do componente:
+
+```ts
+import { Botao, CabecalhoPagina } from "../../design/index.ts"; // certo
+import Botao from "../../design/Botao.tsx";                     // evitar
+```
+
+- Os CSS da pasta são importados uma única vez, no `main.tsx`, antes do `index.css`.
+- No `index.css`, use as variáveis (`var(--cor-borda)`) em vez de escrever cores em hexadecimal.
+
+Para criar um componente novo: crie o arquivo na pasta, adicione os estilos em `componentes.css` e inclua a reexportação no `index.ts`.
 
 ### Pages e rotas
 
@@ -155,6 +185,24 @@ Depois de salvar ou cancelar, a tela volta para a listagem (`/pedidos`).
 - A coluna **Itens** mostra só o primeiro material e um contador `+N` com os demais; clicar no item expande a lista completa com as quantidades.
 - O estado aparece como etiqueta colorida: verde para aprovado, amarelo para pendente e vermelho para cancelado.
 - O botão **Remover** pede confirmação antes de apagar o pedido.
+
+## Perfis (cliente × gerente)
+
+O toggle **Cliente / Gerente** no topo da tela troca a visão do sistema. O perfil escolhido fica salvo em `nexus:perfil` (padrão: gerente).
+
+| Permissão | Gerente | Cliente |
+| --- | :---: | :---: |
+| Cadastrar, editar e listar clientes | ✔ | — |
+| Ver o catálogo de materiais | ✔ | ✔ |
+| Cadastrar, editar e remover materiais | ✔ | — |
+| Cadastrar pedido, listar e ver detalhes | ✔ | ✔ |
+| Alterar o estado de um pedido | ✔ | — |
+| Remover pedido | ✔ | — |
+| Solicitar desconto e acompanhar solicitações | ✔ | ✔ |
+| Aprovar ou cancelar desconto | ✔ | — |
+| Cadastrar e listar gerentes | ✔ | — |
+
+A regra fica toda em [`src/perfil/permissoes.ts`](src/perfil/permissoes.ts). Menus, rotas e botões perguntam ao perfil atual com `usePerfil().pode("permissao")`; uma rota sem permissão (`RotaPermitida`) redireciona para o início. Para mudar a regra, edite só esse mapa.
 
 ## Adicionando uma nova entidade
 

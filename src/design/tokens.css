@@ -1,0 +1,27 @@
+:root {
+    --cor-primaria: #0a6ebd;
+  --cor-primaria-escura: #08548f;
+  --cor-primaria-clara: #eaf4fb;
+
+    --cor-texto: #1b2b3a;
+  --cor-texto-suave: #5b6b7b;
+  --cor-borda: #d9e2ea;
+  --cor-borda-forte: #b9c7d4;
+  --cor-fundo: #f5f7fa;
+  --cor-superficie: #ffffff;
+  --cor-linha-hover: #f8fafc;
+
+    --cor-sucesso: #1a7f37;
+  --cor-sucesso-clara: #e6f6ec;
+  --cor-aviso: #8a5a00;
+  --cor-aviso-clara: #fff4d6;
+  --cor-perigo: #b42318;
+  --cor-perigo-clara: #fdf0f0;
+  --cor-perigo-borda: #e3b4b4;
+
+    --fonte-base: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+    --raio-pequeno: 6px;
+  --raio-grande: 10px;
+  --sombra-cartao: 0 1px 2px #1b2b3a0d;
+}

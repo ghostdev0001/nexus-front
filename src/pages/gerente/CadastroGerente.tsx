@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { NovoGerente } from "../../types/Gerente.ts";
 import { salvarGerente } from "../../services/gerenteStorage.ts";
+import { Botao, CabecalhoPagina } from "../../design/index.ts";
 
 const VAZIO: NovoGerente = { nome: "", telefone: "", email: "", cpf: 0 };
 
@@ -55,6 +56,11 @@ function CadastroGerente() {
           handleSubmit();
         }}
       >
+        <CabecalhoPagina
+          titulo="Novo gerente"
+          descricao="Informe os dados de contato do gerente."
+        />
+
         <div className="campos-cadastro">
           <div className="campo">
             <label htmlFor="gerente-nome">Nome</label>
@@ -110,17 +116,13 @@ function CadastroGerente() {
         {erro && <p className="mensagem-erro">{erro}</p>}
 
         <div className="acoes-cadastro">
-          <button
-            type="button"
-            className="botao-secundario"
-            onClick={() => navigate("/gerentes")}
-          >
+          <Botao variante="secundario" onClick={() => navigate("/gerentes")}>
             Cancelar
-          </button>
+          </Botao>
 
-          <button type="submit" className="botao-principal">
-            Cadastrar gerente
-          </button>
+          <Botao type="submit">
+            Salvar gerente
+          </Botao>
         </div>
       </form>
     </main>

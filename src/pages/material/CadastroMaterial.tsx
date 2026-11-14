@@ -1,21 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { salvarMaterial } from "../../services/materialStorage.ts";
+import { Botao, CabecalhoPagina } from "../../design/index.ts";
 
 function CadastroMaterial() {
   const navigate = useNavigate();
   const [nome, setNome] = useState("");
   const [valor, setValor] = useState("");
   const [quantidade, setQuantidade] = useState("");
-  const [erro, setErro] = useState("");
-
 
   return (
     <main className="pagina-cadastro">
       <form
         className="cartao-cadastro"
       >
-        <h1>Cadastrar material</h1>
+        <CabecalhoPagina
+          titulo="Novo material"
+          descricao="Informe o nome, o preço unitário e a quantidade em estoque."
+        />
 
         <div className="campos-cadastro">
           <div className="campo">
@@ -54,20 +55,19 @@ function CadastroMaterial() {
               min="0"
               step="1"
               value={quantidade}
+              onChange={(e) => setQuantidade(e.target.value)}
             />
           </div>
         </div>
 
-        {erro && <p className="mensagem-erro">{erro}</p>}
-
         <div className="acoes-cadastro">
-          <button type="button" className="botao-secundario" onClick={() => navigate("/materiais")}>
+          <Botao variante="secundario" onClick={() => navigate("/materiais")}>
             Cancelar
-          </button>
+          </Botao>
 
-          <button type="submit" className="botao-principal">
-            Cadastrar material
-          </button>
+          <Botao type="submit">
+            Salvar material
+          </Botao>
         </div>
       </form>
     </main>

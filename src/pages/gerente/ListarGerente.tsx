@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import type { Gerente } from "../../types/Gerente.ts";
 import {
   listarGerentes,
   removerGerente,
 } from "../../services/gerenteStorage.ts";
+import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
 
-// CPF é salvo como number, então zeros à esquerda se perdem; aqui restauramos e formatamos.
 function formatarCpf(cpf: number | string): string {
   return String(cpf)
     .padStart(11, "0")
@@ -22,10 +21,8 @@ function ListarGerentes() {
 
   const termo = normalizar(busca);
 
-  // Filtra por nome (busca vazia mostra todos)
   const filtrados = gerentes.filter((m) => normalizar(m.nome).includes(termo));
 
-  // Função para remover um gerente da lista.
   function handleRemover(gerente: Gerente) {
     if (!confirm(`Remover o gerente "${gerente.nome}"?`)) return;
     removerGerente(gerente.id);
@@ -35,12 +32,11 @@ function ListarGerentes() {
   return (
     <main className="pagina-lista">
       <section className="cartao-lista">
-        <div className="lista-topo">
-          <h1>Gerentes</h1>
-          <Link className="botao-principal" to="/gerentes/novo">
-            Novo gerente
-          </Link>
-        </div>
+        <CabecalhoPagina
+          titulo="Gerentes"
+          descricao="Equipe de gerentes responsáveis pelas vendas."
+          acao={<BotaoLink to="/gerentes/novo">Novo gerente</BotaoLink>}
+        />
 
         <div className="campo">
           <label htmlFor="busca-gerente">Buscar</label>
@@ -83,13 +79,12 @@ function ListarGerentes() {
                       {new Date(gerente.criadoEm).toLocaleDateString("pt-BR")}
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        className="botao-remover"
+                      <Botao
+                        variante="perigo"
                         onClick={() => handleRemover(gerente)}
                       >
                         Remover
-                      </button>
+                      </Botao>
                     </td>
                   </tr>
                 ))}

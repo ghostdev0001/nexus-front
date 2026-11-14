@@ -4,6 +4,8 @@ import type { FormaPagamento, ItemPedido } from "../../types/Pedido.ts";
 import { listarClientes } from "../../services/clienteStorage.ts";
 import { listarMateriais } from "../../services/materialStorage.ts";
 import { salvarPedido } from "../../services/pedidoStorage.ts";
+import { Botao, CabecalhoPagina } from "../../design/index.ts";
+import { usePerfil } from "../../perfil/PerfilContext.ts";
 
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -17,6 +19,7 @@ function hoje(): string {
 function CadastroPedido() {
   
   const navigate = useNavigate();
+  const { pode } = usePerfil();
 
   const [clientes] = useState(listarClientes);
   const [materiais] = useState(listarMateriais);
@@ -25,8 +28,8 @@ function CadastroPedido() {
   const [dataEmissao, setDataEmissao] = useState(hoje);
   const [dataVencimento, setDataVencimento] = useState("");
   const [formaPagamento, setFormaPagamento] = useState<FormaPagamento>("PIX");
-  const [itens, setItens] = useState<ItemPedido[]>([]); // itens já adicionados ao pedido
-  const [erro, setErro] = useState(""); // mensagem de erro exibida abaixo do formulário
+  const [itens, setItens] = useState<ItemPedido[]>([]); 
+  const [erro, setErro] = useState(""); 
 
   const [materialId, setMaterialId] = useState("");
   const [quantidade, setQuantidade] = useState("1");
@@ -35,7 +38,6 @@ function CadastroPedido() {
 
   function handleAdicionarItem() {
     const material = materiais.find((m) => m.id === materialId);
-    // O input guarda texto; convertemos para número antes de validar.
     const qtd = Number(quantidade);
 
     if (!material) {
@@ -118,15 +120,21 @@ function CadastroPedido() {
     return (
       <main className="pagina-cadastro">
         <section className="cartao-cadastro">
-          <h1>Cadastrar pedido</h1>
+          <CabecalhoPagina
+            titulo="Novo pedido"
+            descricao="Para registrar um pedido, primeiro cadastre o que está faltando."
+          />
           <p className="lista-vazia">
             Para cadastrar um pedido é preciso ter ao menos um{" "}
             {clientes.length === 0 ? (
-              <Link to="/clientes/novo">cliente</Link>
-            ) : (
+              pode("cliente:gerenciar") ? <Link to="/clientes/novo">cliente</Link> : "cliente"
+            ) : pode("material:gerenciar") ? (
               <Link to="/materiais/novo">material</Link>
+            ) : (
+              "material"
             )}{" "}
             cadastrado.
+            {!pode("cliente:gerenciar") && " Peça ao gerente para fazer esse cadastro."}
           </p>
         </section>
       </main>
@@ -142,7 +150,10 @@ function CadastroPedido() {
           handleSubmit();
         }}
       >
-        <h1>Cadastrar pedido</h1>
+        <CabecalhoPagina
+          titulo="Novo pedido"
+          descricao="Escolha o cliente, adicione os materiais e defina pagamento e vencimento."
+        />
 
         <div className="campos-cadastro">
           <div className="campo">
@@ -199,7 +210,7 @@ function CadastroPedido() {
           </div>
 
           <fieldset className="pedido-item">
-            <legend>Adicionar item</legend>
+            <legend>Itens do pedido</legend>
 
             <div className="campo">
               <label htmlFor="pedido-material">Material</label>
@@ -229,9 +240,9 @@ function CadastroPedido() {
               />
             </div>
 
-            <button type="button" className="botao-secundario" onClick={handleAdicionarItem}>
-              Adicionar
-            </button>
+            <Botao variante="secundario" onClick={handleAdicionarItem}>
+              Adicionar item
+            </Botao>
           </fieldset>
 
           {itens.length === 0 ? (
@@ -256,13 +267,12 @@ function CadastroPedido() {
                       <td>{moeda.format(item.valorUnitario)}</td>
                       <td>{moeda.format(item.valorUnitario * item.quantidade)}</td>
                       <td>
-                        <button
-                          type="button"
-                          className="botao-remover"
+                        <Botao
+                          variante="perigo"
                           onClick={() => handleRemoverItem(item.materialId)}
                         >
                           Remover
-                        </button>
+                        </Botao>
                       </td>
                     </tr>
                   ))}
@@ -281,13 +291,13 @@ function CadastroPedido() {
         {erro && <p className="mensagem-erro">{erro}</p>}
 
         <div className="acoes-cadastro">
-          <button type="button" className="botao-secundario" onClick={() => navigate("/pedidos")}>
+          <Botao variante="secundario" onClick={() => navigate("/pedidos")}>
             Cancelar
-          </button>
+          </Botao>
 
-          <button type="submit" className="botao-principal">
-            Cadastrar pedido
-          </button>
+          <Botao type="submit">
+            Salvar pedido
+          </Botao>
         </div>
       </form>
     </main>
