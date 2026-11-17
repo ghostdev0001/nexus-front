@@ -36,7 +36,6 @@ const filtrados = clientes.filter(
 );
 
 function handleRemover(cliente: Cliente) {
-  if (!confirm(`Remover o cliente "${cliente.nome}"?`)) return;
   removerCliente(cliente.id);
   setClientes(listarClientes());
   }

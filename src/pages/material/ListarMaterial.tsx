@@ -24,7 +24,6 @@ function ListarMaterial() {
   const filtrados = materiais.filter((m) => normalizar(m.nome).includes(termo));
 
   function handleRemover(material: Material) {
-    if (!confirm(`Remover o material "${material.nome}"?`)) return;
     removerMaterial(material.id);
     setMateriais(listarMateriais());
   }

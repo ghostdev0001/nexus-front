@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import type { NovoGerente } from "../../types/Gerente.ts";
 import { salvarGerente } from "../../services/gerenteStorage.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
+import { MENSAGEM_TELEFONE_INVALIDO, mascararTelefone, telefoneValido } from "../../utils/telefone.ts";
 
 const VAZIO: NovoGerente = { nome: "", telefone: "", email: "", cpf: 0 };
 
@@ -35,6 +36,10 @@ function CadastroGerente() {
   function handleSubmit() {
     if (!form.nome.trim()) {
       setErro("Informe o nome de gerente.");
+      return;
+    }
+    if (!telefoneValido(form.telefone)) {
+      setErro(MENSAGEM_TELEFONE_INVALIDO);
       return;
     }
     salvarGerente({
@@ -94,7 +99,8 @@ function CadastroGerente() {
               required
               placeholder="(00) 00000-0000"
               value={form.telefone}
-              onChange={(e) => atualizar("telefone", e.target.value)}
+              maxLength={15}
+              onChange={(e) => atualizar("telefone", mascararTelefone(e.target.value))}
             />
           </div>
 

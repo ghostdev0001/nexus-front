@@ -1,12 +1,9 @@
 import type { Perfil, Permissao } from "../types/Perfil.ts";
 
-/**
- * Regra de negócio de cada perfil. É o único lugar que define quem pode o quê:
- * menus, rotas e botões consultam este mapa através de `usePerfil().pode(...)`.
- */
 export const PERMISSOES: Record<Perfil, readonly Permissao[]> = {
   gerente: [
     "cliente:gerenciar",
+    "vendedor:gerenciar",
     "material:listar",
     "material:gerenciar",
     "pedido:listar",
@@ -18,7 +15,8 @@ export const PERMISSOES: Record<Perfil, readonly Permissao[]> = {
     "desconto:avaliar",
     "gerente:gerenciar",
   ],
-  cliente: [
+  vendedor: [
+    "cliente:gerenciar",
     "material:listar",
     "pedido:listar",
     "pedido:cadastrar",
@@ -28,7 +26,7 @@ export const PERMISSOES: Record<Perfil, readonly Permissao[]> = {
 };
 
 export const NOME_PERFIL: Record<Perfil, string> = {
-  cliente: "Cliente",
+  vendedor: "Vendedor",
   gerente: "Gerente",
 };
 

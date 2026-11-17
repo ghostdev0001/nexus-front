@@ -24,7 +24,6 @@ function ListarGerentes() {
   const filtrados = gerentes.filter((m) => normalizar(m.nome).includes(termo));
 
   function handleRemover(gerente: Gerente) {
-    if (!confirm(`Remover o gerente "${gerente.nome}"?`)) return;
     removerGerente(gerente.id);
     setGerentes(listarGerentes());
   }

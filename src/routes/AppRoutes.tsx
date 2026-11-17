@@ -11,6 +11,8 @@ import EditarMaterial from "../pages/material/EditarMaterial.tsx";
 import CadastroPedido from "../pages/pedido/CadastroPedido.tsx";
 import ListarPedido from "../pages/pedido/ListarPedido.tsx";
 import DetalhePedido from "../pages/pedido/DetalhePedido.tsx";
+import CadastroVendedor from "../pages/vendedor/CadastroVendedor.tsx";
+import ListarVendedores from "../pages/vendedor/ListarVendedor.tsx";
 import CadastroGerente from "../pages/gerente/CadastroGerente.tsx";
 import ListarGerentes from "../pages/gerente/ListarGerente.tsx";
 import ListarDesconto from "../pages/desconto/ListarDesconto.tsx";
@@ -64,6 +66,14 @@ function AppRoutes() {
       <Route
         path="/descontos/novo"
         element={<RotaPermitida permissao="desconto:solicitar"><CadastroDesconto /></RotaPermitida>}
+      />
+      <Route
+        path="/vendedores"
+        element={<RotaPermitida permissao="vendedor:gerenciar"><ListarVendedores /></RotaPermitida>}
+      />
+      <Route
+        path="/vendedores/novo"
+        element={<RotaPermitida permissao="vendedor:gerenciar"><CadastroVendedor /></RotaPermitida>}
       />
       <Route
         path="/gerentes"

@@ -6,6 +6,9 @@ import './index.css'
 import App from './App.tsx'
 import { BrowserRouter } from 'react-router'
 import PerfilProvider from './perfil/PerfilProvider.tsx'
+import { atualizarDadosSalvos } from './services/versaoDados.ts'
+
+atualizarDadosSalvos()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

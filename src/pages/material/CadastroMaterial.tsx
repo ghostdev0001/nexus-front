@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { salvarMaterial } from "../../services/materialStorage.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
 
 function CadastroMaterial() {
@@ -7,11 +8,39 @@ function CadastroMaterial() {
   const [nome, setNome] = useState("");
   const [valor, setValor] = useState("");
   const [quantidade, setQuantidade] = useState("");
+  const [erro, setErro] = useState("");
+
+  function handleSubmit() {
+    const nomeLimpo = nome.trim();
+    if (!nomeLimpo) {
+      setErro("Informe o nome do material.");
+      return;
+    }
+
+    const valorNum = Number(valor.replace(",", "."));
+    if (valor === "" || Number.isNaN(valorNum) || valorNum < 0) {
+      setErro("Informe um valor válido.");
+      return;
+    }
+
+    const quantidadeNum = Number(quantidade);
+    if (quantidade === "" || !Number.isInteger(quantidadeNum) || quantidadeNum < 0) {
+      setErro("Informe uma quantidade inteira maior ou igual a zero.");
+      return;
+    }
+
+    salvarMaterial({ nome: nomeLimpo, valor: valorNum, quantidade: quantidadeNum });
+    navigate("/materiais");
+  }
 
   return (
     <main className="pagina-cadastro">
       <form
         className="cartao-cadastro"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSubmit();
+        }}
       >
         <CabecalhoPagina
           titulo="Novo material"
@@ -59,6 +88,8 @@ function CadastroMaterial() {
             />
           </div>
         </div>
+
+        {erro && <p className="mensagem-erro">{erro}</p>}
 
         <div className="acoes-cadastro">
           <Botao variante="secundario" onClick={() => navigate("/materiais")}>

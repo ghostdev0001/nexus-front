@@ -2,7 +2,7 @@ import type { Perfil } from "../types/Perfil.ts";
 import { NOME_PERFIL } from "../perfil/permissoes.ts";
 import { usePerfil } from "../perfil/PerfilContext.ts";
 
-const PERFIS: Perfil[] = ["cliente", "gerente"];
+const PERFIS: Perfil[] = ["vendedor", "gerente"];
 
 function AlternarPerfil() {
   const { perfil, alterarPerfil } = usePerfil();

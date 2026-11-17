@@ -19,6 +19,7 @@ const NOME_PAGAMENTO: Record<FormaPagamento, string> = {
 };
 
 function formatarData(data: string): string {
+  if (data.includes("T")) return new Date(data).toLocaleDateString("pt-BR");
   const [ano, mes, dia] = data.split("-");
   return `${dia}/${mes}/${ano}`;
 }
@@ -68,7 +69,6 @@ function ListarPedido() {
   );
 
   function handleRemover(pedido: Pedido) {
-    if (!confirm(`Remover o pedido de "${pedido.nomeCliente}" (${moeda.format(pedido.valorTotal)})?`)) return;
     removerPedido(pedido.id);
     setPedidos(listarPedidos());
   }

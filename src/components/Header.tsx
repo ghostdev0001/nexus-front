@@ -10,51 +10,83 @@ interface LinkMenu {
   permissao: Permissao;
 }
 
+interface GrupoMenu {
+  titulo?: string;
+  links: LinkMenu[];
+}
+
 interface Menu {
   id: string;
   titulo: string;
-  links: LinkMenu[];
+  grupos: GrupoMenu[];
 }
 
 const menus: Menu[] = [
   {
     id: "clientes",
     titulo: "Clientes",
-    links: [
-      { to: "/clientes/novo", texto: "Cadastrar cliente", permissao: "cliente:gerenciar" },
-      { to: "/clientes", texto: "Listar clientes", permissao: "cliente:gerenciar" },
+    grupos: [
+      {
+        links: [
+          { to: "/clientes/novo", texto: "Cadastrar cliente", permissao: "cliente:gerenciar" },
+          { to: "/clientes", texto: "Listar clientes", permissao: "cliente:gerenciar" },
+        ],
+      },
     ],
   },
   {
     id: "materiais",
     titulo: "Materiais",
-    links: [
-      { to: "/materiais/novo", texto: "Cadastrar material", permissao: "material:gerenciar" },
-      { to: "/materiais", texto: "Listar materiais", permissao: "material:listar" },
+    grupos: [
+      {
+        links: [
+          { to: "/materiais/novo", texto: "Cadastrar material", permissao: "material:gerenciar" },
+          { to: "/materiais", texto: "Listar materiais", permissao: "material:listar" },
+        ],
+      },
     ],
   },
   {
     id: "pedidos",
     titulo: "Pedidos",
-    links: [
-      { to: "/pedidos/novo", texto: "Cadastrar pedido", permissao: "pedido:cadastrar" },
-      { to: "/pedidos", texto: "Listar pedidos", permissao: "pedido:listar" },
+    grupos: [
+      {
+        links: [
+          { to: "/pedidos/novo", texto: "Cadastrar pedido", permissao: "pedido:cadastrar" },
+          { to: "/pedidos", texto: "Listar pedidos", permissao: "pedido:listar" },
+        ],
+      },
+      {
+        titulo: "Descontos",
+        links: [
+          { to: "/descontos/novo", texto: "Solicitar desconto", permissao: "desconto:solicitar" },
+          { to: "/descontos", texto: "Listar solicitações", permissao: "desconto:listar" },
+        ],
+      },
     ],
   },
   {
-    id: "descontos",
-    titulo: "Descontos",
-    links: [
-      { to: "/descontos/novo", texto: "Nova solicitação", permissao: "desconto:solicitar" },
-      { to: "/descontos", texto: "Listar solicitações", permissao: "desconto:listar" },
+    id: "vendedores",
+    titulo: "Vendedores",
+    grupos: [
+      {
+        links: [
+          { to: "/vendedores/novo", texto: "Cadastrar vendedor", permissao: "vendedor:gerenciar" },
+          { to: "/vendedores", texto: "Listar vendedores", permissao: "vendedor:gerenciar" },
+        ],
+      },
     ],
   },
   {
     id: "gerentes",
     titulo: "Gerentes",
-    links: [
-      { to: "/gerentes/novo", texto: "Cadastrar gerente", permissao: "gerente:gerenciar" },
-      { to: "/gerentes", texto: "Listar gerentes", permissao: "gerente:gerenciar" },
+    grupos: [
+      {
+        links: [
+          { to: "/gerentes/novo", texto: "Cadastrar gerente", permissao: "gerente:gerenciar" },
+          { to: "/gerentes", texto: "Listar gerentes", permissao: "gerente:gerenciar" },
+        ],
+      },
     ],
   },
 ];
@@ -65,8 +97,13 @@ function Header() {
   const { perfil, pode } = usePerfil();
 
   const menusVisiveis = menus
-    .map((menu) => ({ ...menu, links: menu.links.filter((link) => pode(link.permissao)) }))
-    .filter((menu) => menu.links.length > 0);
+    .map((menu) => ({
+      ...menu,
+      grupos: menu.grupos
+        .map((grupo) => ({ ...grupo, links: grupo.links.filter((link) => pode(link.permissao)) }))
+        .filter((grupo) => grupo.links.length > 0),
+    }))
+    .filter((menu) => menu.grupos.length > 0);
 
   useEffect(() => {
     if (!menuAberto) return;
@@ -122,14 +159,21 @@ function Header() {
 
                 {aberto && (
                   <div id={`submenu-${menu.id}`} className="dropdown">
-                    {menu.links.map((link) => (
-                      <Link
-                        key={link.to}
-                        to={link.to}
-                        onClick={() => setMenuAberto(null)}
-                      >
-                        {link.texto}
-                      </Link>
+                    {menu.grupos.map((grupo, indice) => (
+                      <div key={grupo.titulo ?? indice} className="dropdown-grupo">
+                        {grupo.titulo && (
+                          <span className="dropdown-titulo">{grupo.titulo}</span>
+                        )}
+                        {grupo.links.map((link) => (
+                          <Link
+                            key={link.to}
+                            to={link.to}
+                            onClick={() => setMenuAberto(null)}
+                          >
+                            {link.texto}
+                          </Link>
+                        ))}
+                      </div>
                     ))}
                   </div>
                 )}

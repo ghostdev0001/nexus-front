@@ -1,7 +1,8 @@
-export type Perfil = "cliente" | "gerente";
+export type Perfil = "vendedor" | "gerente";
 
 export type Permissao =
   | "cliente:gerenciar"
+  | "vendedor:gerenciar"
   | "material:listar"
   | "material:gerenciar"
   | "pedido:listar"

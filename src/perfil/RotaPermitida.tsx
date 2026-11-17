@@ -8,7 +8,6 @@ interface RotaPermitidaProps {
   children: ReactNode;
 }
 
-/** Mostra a tela só se o perfil atual tiver a permissão; caso contrário volta para o início. */
 function RotaPermitida({ permissao, children }: RotaPermitidaProps) {
   const { pode } = usePerfil();
   return pode(permissao) ? children : <Navigate to="/" replace />;

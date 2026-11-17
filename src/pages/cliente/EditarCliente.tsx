@@ -4,11 +4,13 @@ import type { NovoCliente } from "../../types/Cliente.ts";
 import { atualizarCliente, buscarCliente } from "../../services/clienteStorage.ts";
 import { cnpj as formatarCnpj } from "../../utils/formatar.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
+import { MENSAGEM_TELEFONE_INVALIDO, mascararTelefone, telefoneValido } from "../../utils/telefone.ts";
 
 function EditarCliente() {
   const navigate = useNavigate();
   const { id = "" } = useParams();
   const [cliente] = useState(() => buscarCliente(id));
+  const [erro, setErro] = useState("");
   const [form, setForm] = useState<NovoCliente | null>(() => {
     if (!cliente) return null;
     const { nome, telefone, email, tipo, cnpj, limiteCredito } = cliente;
@@ -33,6 +35,10 @@ function EditarCliente() {
   function handleSubmit(evento: React.FormEvent) {
     evento.preventDefault();
     if (!form) return;
+    if (!telefoneValido(form.telefone)) {
+      setErro(MENSAGEM_TELEFONE_INVALIDO);
+      return;
+    }
     atualizarCliente(id, { ...form, nome: form.nome.trim(), email: form.email.trim() });
     navigate("/clientes");
   }
@@ -75,7 +81,8 @@ function EditarCliente() {
               type="tel"
               required
               value={form.telefone}
-              onChange={(e) => atualizar("telefone", e.target.value)}
+              maxLength={15}
+              onChange={(e) => atualizar("telefone", mascararTelefone(e.target.value))}
             />
           </div>
 
@@ -114,6 +121,8 @@ function EditarCliente() {
             </select>
           </div>
         </div>
+
+        {erro && <p className="mensagem-erro">{erro}</p>}
 
         <div className="acoes-cadastro">
           <Botao variante="secundario" onClick={() => navigate("/clientes")}>

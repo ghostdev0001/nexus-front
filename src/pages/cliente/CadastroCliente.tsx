@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import type { NovoCliente } from "../../types/Cliente.ts";
 import { salvarCliente } from "../../services/clienteStorage.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
+import { MENSAGEM_TELEFONE_INVALIDO, mascararTelefone, telefoneValido } from "../../utils/telefone.ts";
 
 const VAZIO: NovoCliente = { nome: "", telefone: "", email: "", tipo: "basico", cnpj: 0, limiteCredito: 0 };
 
@@ -33,6 +34,10 @@ function CadastroCliente() {
   function handleSubmit() {
     if (!form.nome.trim()) {
       setErro("Informe o nome do cliente.");
+      return;
+    }
+    if (!telefoneValido(form.telefone)) {
+      setErro(MENSAGEM_TELEFONE_INVALIDO);
       return;
     }
     salvarCliente({ ...form, nome: form.nome.trim(), email: form.email.trim(), cnpj: Number(cnpj), limiteCredito: form.limiteCredito });
@@ -75,7 +80,8 @@ function CadastroCliente() {
               required
               placeholder="(00) 00000-0000"
               value={form.telefone}
-              onChange={(e) => atualizar("telefone", e.target.value)}
+              maxLength={15}
+              onChange={(e) => atualizar("telefone", mascararTelefone(e.target.value))}
             />
           </div>
 

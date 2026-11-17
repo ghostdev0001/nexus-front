@@ -8,6 +8,8 @@ export const moeda = (valor?: number | null): string =>
 
 export function data(valor?: string | null): string {
   if (!valor) return "—";
+  // Data com hora (ISO): converte para o fuso local antes de exibir.
+  if (valor.includes("T")) return new Date(valor).toLocaleDateString("pt-BR");
   const [ano, mes, dia] = valor.slice(0, 10).split("-");
   return `${dia}/${mes}/${ano}`;
 }

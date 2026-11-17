@@ -6,6 +6,7 @@ import { listarMateriais } from "../../services/materialStorage.ts";
 import { salvarPedido } from "../../services/pedidoStorage.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
 import { usePerfil } from "../../perfil/PerfilContext.ts";
+import { aplicarDesconto, descontoPadrao } from "../../utils/desconto.ts";
 
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -25,7 +26,6 @@ function CadastroPedido() {
   const [materiais] = useState(listarMateriais);
 
   const [clienteId, setClienteId] = useState("");
-  const [dataEmissao, setDataEmissao] = useState(hoje);
   const [dataVencimento, setDataVencimento] = useState("");
   const [formaPagamento, setFormaPagamento] = useState<FormaPagamento>("PIX");
   const [itens, setItens] = useState<ItemPedido[]>([]); 
@@ -34,7 +34,10 @@ function CadastroPedido() {
   const [materialId, setMaterialId] = useState("");
   const [quantidade, setQuantidade] = useState("1");
 
-  const valorTotal = itens.reduce((soma, item) => soma + item.valorUnitario * item.quantidade, 0);
+  const clienteSelecionado = clientes.find((c) => c.id === clienteId);
+  const percentualDesconto = clienteSelecionado ? descontoPadrao(clienteSelecionado.tipo) : 0;
+  const valorBruto = itens.reduce((soma, item) => soma + item.valorUnitario * item.quantidade, 0);
+  const valorTotal = aplicarDesconto(valorBruto, percentualDesconto);
 
   function handleAdicionarItem() {
     const material = materiais.find((m) => m.id === materialId);
@@ -77,7 +80,7 @@ function CadastroPedido() {
   }
 
   function handleSubmit() {
-    const cliente = clientes.find((c) => c.id === clienteId);
+    const cliente = clienteSelecionado;
 
     if (!cliente) {
       setErro("Selecione o cliente do pedido.");
@@ -87,13 +90,13 @@ function CadastroPedido() {
       setErro("Adicione pelo menos um item ao pedido.");
       return;
     }
-    if (!dataEmissao || !dataVencimento) {
-      setErro("Informe a data de emissão e a data de vencimento.");
+    if (!dataVencimento) {
+      setErro("Informe a data de vencimento.");
       return;
     }
 
-    if (dataVencimento < dataEmissao) {
-      setErro("A data de vencimento não pode ser anterior à data de emissão.");
+    if (dataVencimento < hoje()) {
+      setErro("A data de vencimento não pode ser anterior à data de hoje.");
       return;
     }
     if (formaPagamento === "LIMITE" && valorTotal > cliente.limiteCredito) {
@@ -106,9 +109,11 @@ function CadastroPedido() {
     salvarPedido({
       clienteId: cliente.id,
       nomeCliente: cliente.nome,
+      tipoCliente: cliente.tipo,
       itens,
+      valorBruto,
+      percentualDesconto,
       valorTotal,
-      dataEmissao,
       dataVencimento,
       estadoPedido: "PENDENTE",
       formaPagamento,
@@ -134,7 +139,8 @@ function CadastroPedido() {
               "material"
             )}{" "}
             cadastrado.
-            {!pode("cliente:gerenciar") && " Peça ao gerente para fazer esse cadastro."}
+            {!pode(clientes.length === 0 ? "cliente:gerenciar" : "material:gerenciar") &&
+              " Peça ao gerente para fazer esse cadastro."}
           </p>
         </section>
       </main>
@@ -168,20 +174,10 @@ function CadastroPedido() {
               {clientes.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome}
+                  {c.tipo === "vip" ? " (VIP · 5% de desconto)" : ""}
                 </option>
               ))}
             </select>
-          </div>
-
-          <div className="campo">
-            <label htmlFor="pedido-emissao">Data de emissão</label>
-            <input
-              id="pedido-emissao"
-              type="date"
-              required
-              value={dataEmissao}
-              onChange={(e) => setDataEmissao(e.target.value)}
-            />
           </div>
 
           <div className="campo">
@@ -190,7 +186,7 @@ function CadastroPedido() {
               id="pedido-vencimento"
               type="date"
               required
-              min={dataEmissao}
+              min={hoje()}
               value={dataVencimento}
               onChange={(e) => setDataVencimento(e.target.value)}
             />
@@ -278,6 +274,18 @@ function CadastroPedido() {
                   ))}
                 </tbody>
                 <tfoot>
+                  {percentualDesconto > 0 && (
+                    <>
+                      <tr>
+                        <th colSpan={3}>Subtotal</th>
+                        <th colSpan={2}>{moeda.format(valorBruto)}</th>
+                      </tr>
+                      <tr>
+                        <th colSpan={3}>Desconto VIP ({percentualDesconto}%)</th>
+                        <th colSpan={2}>− {moeda.format(valorBruto - valorTotal)}</th>
+                      </tr>
+                    </>
+                  )}
                   <tr>
                     <th colSpan={3}>Total</th>
                     <th colSpan={2}>{moeda.format(valorTotal)}</th>

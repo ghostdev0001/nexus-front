@@ -52,6 +52,18 @@ function DetalhesPedido({ pedido, mostrarCliente = false }: DetalhesPedidoProps)
             ))}
           </tbody>
           <tfoot>
+            {pedido.percentualDesconto > 0 && (
+              <>
+                <tr>
+                  <th colSpan={3}>Subtotal</th>
+                  <th className="numero">{moeda(pedido.valorBruto)}</th>
+                </tr>
+                <tr>
+                  <th colSpan={3}>Desconto ({pedido.percentualDesconto}%)</th>
+                  <th className="numero">− {moeda(pedido.valorBruto - pedido.valorTotal)}</th>
+                </tr>
+              </>
+            )}
             <tr>
               <th colSpan={3}>Total do pedido</th>
               <th className="numero">{moeda(pedido.valorTotal)}</th>

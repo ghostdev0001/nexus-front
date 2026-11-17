@@ -4,6 +4,7 @@ import { alterarEstadoDesconto, listarDescontos } from "../../services/descontoS
 import { data, moeda, NOME_ESTADO_DESCONTO } from "../../utils/formatar.ts";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
 import { usePerfil } from "../../perfil/PerfilContext.ts";
+import { aplicarDesconto } from "../../utils/desconto.ts";
 
 function ListarDesconto() {
   const [descontos, setDescontos] = useState<SolicitacaoDesconto[]>(listarDescontos);
@@ -16,7 +17,11 @@ function ListarDesconto() {
   function handleAlterar(desconto: SolicitacaoDesconto, novoEstado: EstadoDesconto) {
     const acao = novoEstado === "APROVADA" ? "Aprovar" : "Cancelar";
     if (!confirm(`${acao} o desconto de ${desconto.percentual}% para "${desconto.nomeCliente}"?`)) return;
-    alterarEstadoDesconto(desconto.id, novoEstado);
+    try {
+      alterarEstadoDesconto(desconto.id, novoEstado);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Não foi possível alterar a solicitação.");
+    }
     setDescontos(listarDescontos());
   }
 
@@ -77,7 +82,7 @@ function ListarDesconto() {
                     <td className="numero">{moeda(desconto.valorPedido)}</td>
                     <td className="numero">{desconto.percentual}%</td>
                     <td className="numero">
-                      {moeda(desconto.valorPedido * (1 - desconto.percentual / 100))}
+                      {moeda(aplicarDesconto(desconto.valorPedido, desconto.percentual))}
                     </td>
                     <td>
                       <span className="texto-truncado" title={desconto.motivo}>

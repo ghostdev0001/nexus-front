@@ -4,7 +4,7 @@ const CHAVE = "nexus:perfil";
 
 export function lerPerfil(): Perfil {
   try {
-    return localStorage.getItem(CHAVE) === "cliente" ? "cliente" : "gerente";
+    return localStorage.getItem(CHAVE) === "vendedor" ? "vendedor" : "gerente";
   } catch {
     return "gerente";
   }

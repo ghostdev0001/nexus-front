@@ -6,6 +6,8 @@ import { NOME_ESTADO_PEDIDO } from "../../utils/formatar.ts";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
 import DetalhesPedido from "../../components/DetalhesPedido.tsx";
 import { usePerfil } from "../../perfil/PerfilContext.ts";
+import { temSolicitacaoAtiva } from "../../services/descontoStorage.ts";
+import { percentuaisDisponiveis } from "../../utils/desconto.ts";
 
 function DetalhePedido() {
   const { id = "" } = useParams();
@@ -70,9 +72,14 @@ function DetalhePedido() {
               </Botao>
             </>
           )}
-          <BotaoLink variante="secundario" to={`/descontos/novo?pedido=${pedido.id}`}>
-            Solicitar desconto
-          </BotaoLink>
+          {pode("desconto:solicitar") &&
+            pedido.estadoPedido === "PENDENTE" &&
+            !temSolicitacaoAtiva(pedido.id) &&
+            percentuaisDisponiveis(pedido.tipoCliente, pedido.percentualDesconto).length > 0 && (
+              <BotaoLink variante="secundario" to={`/descontos/novo?pedido=${pedido.id}`}>
+                Solicitar desconto
+              </BotaoLink>
+            )}
         </div>
         {mensagem && <p className="mensagem-sucesso" role="status">{mensagem}</p>}
       </section>
