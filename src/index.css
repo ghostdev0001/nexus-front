@@ -592,34 +592,3 @@ main {
   color: var(--cor-perigo);
 }
 
-.alternar-perfil {
-  display: inline-flex;
-  margin-left: auto;
-  padding: 3px;
-  background: var(--cor-fundo);
-  border: 1px solid var(--cor-borda);
-  border-radius: 999px;
-}
-
-.alternar-perfil-opcao {
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--cor-texto-suave);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.alternar-perfil-opcao:hover {
-  color: var(--cor-primaria);
-}
-
-.alternar-perfil-opcao[aria-checked="true"] {
-  background: var(--cor-primaria);
-  color: var(--cor-superficie);
-  box-shadow: var(--sombra-cartao);
-}

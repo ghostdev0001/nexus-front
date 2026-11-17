@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { EstadoPedido, FormaPagamento, ItemPedido, Pedido } from "../../types/Pedido.ts";
 import { listarPedidos, removerPedido } from "../../services/pedidoStorage.ts";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
-import { usePerfil } from "../../perfil/PerfilContext.ts";
 
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -60,7 +59,6 @@ function ListarPedido() {
   const [pedidos, setPedidos] = useState<Pedido[]>(listarPedidos);
   const [busca, setBusca] = useState("");
   const [estado, setEstado] = useState<EstadoPedido | "">("");
-  const { pode } = usePerfil();
 
   const termo = normalizar(busca);
 
@@ -151,14 +149,12 @@ function ListarPedido() {
                         <BotaoLink variante="secundario" to={`/pedidos/${pedido.id}`}>
                           Ver detalhes
                         </BotaoLink>
-                        {pode("pedido:remover") && (
-                          <Botao
-                            variante="perigo"
-                            onClick={() => handleRemover(pedido)}
-                          >
-                            Remover
-                          </Botao>
-                        )}
+                        <Botao
+                          variante="perigo"
+                          onClick={() => handleRemover(pedido)}
+                        >
+                          Remover
+                        </Botao>
                       </div>
                     </td>
                   </tr>

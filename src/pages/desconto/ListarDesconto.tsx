@@ -3,14 +3,11 @@ import type { EstadoDesconto, SolicitacaoDesconto } from "../../types/Desconto.t
 import { alterarEstadoDesconto, listarDescontos } from "../../services/descontoStorage.ts";
 import { data, moeda, NOME_ESTADO_DESCONTO } from "../../utils/formatar.ts";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
-import { usePerfil } from "../../perfil/PerfilContext.ts";
 import { aplicarDesconto } from "../../utils/desconto.ts";
 
 function ListarDesconto() {
   const [descontos, setDescontos] = useState<SolicitacaoDesconto[]>(listarDescontos);
   const [estado, setEstado] = useState<EstadoDesconto | "">("PENDENTE");
-  const { pode } = usePerfil();
-  const podeAvaliar = pode("desconto:avaliar");
 
   const filtrados = descontos.filter((d) => !estado || d.estado === estado);
 
@@ -30,11 +27,7 @@ function ListarDesconto() {
       <section className="cartao-lista">
         <CabecalhoPagina
           titulo="Solicitações de desconto"
-          descricao={
-            podeAvaliar
-              ? "Analise, aprove ou cancele os descontos pedidos para os pedidos."
-              : "Acompanhe as solicitações de desconto enviadas para análise do gerente."
-          }
+          descricao="Analise, aprove ou cancele os descontos pedidos para os pedidos."
           acao={<BotaoLink to="/descontos/novo">Nova solicitação</BotaoLink>}
         />
 
@@ -72,7 +65,7 @@ function ListarDesconto() {
                   <th>Motivo</th>
                   <th>Solicitado em</th>
                   <th>Estado</th>
-                  {podeAvaliar && <th aria-label="Ações"></th>}
+                  <th aria-label="Ações"></th>
                 </tr>
               </thead>
               <tbody>
@@ -95,26 +88,24 @@ function ListarDesconto() {
                         {NOME_ESTADO_DESCONTO[desconto.estado]}
                       </span>
                     </td>
-                    {podeAvaliar && (
-                      <td>
-                        {desconto.estado === "PENDENTE" && (
-                          <div className="acoes-linha">
-                            <Botao
-                              variante="sucesso"
-                              onClick={() => handleAlterar(desconto, "APROVADA")}
-                            >
-                              Aprovar
-                            </Botao>
-                            <Botao
-                              variante="perigo"
-                              onClick={() => handleAlterar(desconto, "CANCELADA")}
-                            >
-                              Cancelar
-                            </Botao>
-                          </div>
-                        )}
-                      </td>
-                    )}
+                    <td>
+                      {desconto.estado === "PENDENTE" && (
+                        <div className="acoes-linha">
+                          <Botao
+                            variante="sucesso"
+                            onClick={() => handleAlterar(desconto, "APROVADA")}
+                          >
+                            Aprovar
+                          </Botao>
+                          <Botao
+                            variante="perigo"
+                            onClick={() => handleAlterar(desconto, "CANCELADA")}
+                          >
+                            Cancelar
+                          </Botao>
+                        </div>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

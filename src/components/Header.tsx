@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import type { Permissao } from "../types/Perfil.ts";
-import { usePerfil } from "../perfil/PerfilContext.ts";
-import AlternarPerfil from "./AlternarPerfil.tsx";
 
 interface LinkMenu {
   to: string;
   texto: string;
-  permissao: Permissao;
 }
 
 interface GrupoMenu {
@@ -28,8 +24,8 @@ const menus: Menu[] = [
     grupos: [
       {
         links: [
-          { to: "/clientes/novo", texto: "Cadastrar cliente", permissao: "cliente:gerenciar" },
-          { to: "/clientes", texto: "Listar clientes", permissao: "cliente:gerenciar" },
+          { to: "/clientes/novo", texto: "Cadastrar cliente" },
+          { to: "/clientes", texto: "Listar clientes" },
         ],
       },
     ],
@@ -40,8 +36,8 @@ const menus: Menu[] = [
     grupos: [
       {
         links: [
-          { to: "/materiais/novo", texto: "Cadastrar material", permissao: "material:gerenciar" },
-          { to: "/materiais", texto: "Listar materiais", permissao: "material:listar" },
+          { to: "/materiais/novo", texto: "Cadastrar material" },
+          { to: "/materiais", texto: "Listar materiais" },
         ],
       },
     ],
@@ -52,39 +48,15 @@ const menus: Menu[] = [
     grupos: [
       {
         links: [
-          { to: "/pedidos/novo", texto: "Cadastrar pedido", permissao: "pedido:cadastrar" },
-          { to: "/pedidos", texto: "Listar pedidos", permissao: "pedido:listar" },
+          { to: "/pedidos/novo", texto: "Cadastrar pedido" },
+          { to: "/pedidos", texto: "Listar pedidos" },
         ],
       },
       {
         titulo: "Descontos",
         links: [
-          { to: "/descontos/novo", texto: "Solicitar desconto", permissao: "desconto:solicitar" },
-          { to: "/descontos", texto: "Listar solicitações", permissao: "desconto:listar" },
-        ],
-      },
-    ],
-  },
-  {
-    id: "vendedores",
-    titulo: "Vendedores",
-    grupos: [
-      {
-        links: [
-          { to: "/vendedores/novo", texto: "Cadastrar vendedor", permissao: "vendedor:gerenciar" },
-          { to: "/vendedores", texto: "Listar vendedores", permissao: "vendedor:gerenciar" },
-        ],
-      },
-    ],
-  },
-  {
-    id: "gerentes",
-    titulo: "Gerentes",
-    grupos: [
-      {
-        links: [
-          { to: "/gerentes/novo", texto: "Cadastrar gerente", permissao: "gerente:gerenciar" },
-          { to: "/gerentes", texto: "Listar gerentes", permissao: "gerente:gerenciar" },
+          { to: "/descontos/novo", texto: "Solicitar desconto" },
+          { to: "/descontos", texto: "Listar solicitações" },
         ],
       },
     ],
@@ -94,16 +66,6 @@ const menus: Menu[] = [
 function Header() {
   const [menuAberto, setMenuAberto] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
-  const { perfil, pode } = usePerfil();
-
-  const menusVisiveis = menus
-    .map((menu) => ({
-      ...menu,
-      grupos: menu.grupos
-        .map((grupo) => ({ ...grupo, links: grupo.links.filter((link) => pode(link.permissao)) }))
-        .filter((grupo) => grupo.links.length > 0),
-    }))
-    .filter((menu) => menu.grupos.length > 0);
 
   useEffect(() => {
     if (!menuAberto) return;
@@ -133,14 +95,13 @@ function Header() {
           <img src="/logo-nexus.png" alt="Nexus" />
         </Link>
         <span className="brand-descricao">
-          Área do {perfil}
+          Área do gerente
         </span>
-        <AlternarPerfil />
       </div>
 
       <nav className="operations" aria-label="Menu principal" ref={navRef}>
         <ul className="menu-horizontal">
-          {menusVisiveis.map((menu) => {
+          {menus.map((menu) => {
             const aberto = menuAberto === menu.id;
             return (
               <li key={menu.id} className="menu-item">

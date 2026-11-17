@@ -5,7 +5,6 @@ import { listarClientes } from "../../services/clienteStorage.ts";
 import { listarMateriais } from "../../services/materialStorage.ts";
 import { salvarPedido } from "../../services/pedidoStorage.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
-import { usePerfil } from "../../perfil/PerfilContext.ts";
 import { aplicarDesconto, descontoPadrao } from "../../utils/desconto.ts";
 
 const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -20,7 +19,6 @@ function hoje(): string {
 function CadastroPedido() {
   
   const navigate = useNavigate();
-  const { pode } = usePerfil();
 
   const [clientes] = useState(listarClientes);
   const [materiais] = useState(listarMateriais);
@@ -132,15 +130,11 @@ function CadastroPedido() {
           <p className="lista-vazia">
             Para cadastrar um pedido é preciso ter ao menos um{" "}
             {clientes.length === 0 ? (
-              pode("cliente:gerenciar") ? <Link to="/clientes/novo">cliente</Link> : "cliente"
-            ) : pode("material:gerenciar") ? (
-              <Link to="/materiais/novo">material</Link>
+              <Link to="/clientes/novo">cliente</Link>
             ) : (
-              "material"
+              <Link to="/materiais/novo">material</Link>
             )}{" "}
             cadastrado.
-            {!pode(clientes.length === 0 ? "cliente:gerenciar" : "material:gerenciar") &&
-              " Peça ao gerente para fazer esse cadastro."}
           </p>
         </section>
       </main>

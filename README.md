@@ -2,7 +2,9 @@
 
 Front-end do Nexus, sistema de gestão de pedidos feito com React 19, TypeScript, Vite e React Router.
 
-O sistema tem cadastro e listagem de **clientes**, **materiais**, **pedidos**, **vendedores** e **gerentes**, além de **solicitações de desconto** nos pedidos. Um seletor no topo alterna entre as visões de **vendedor** e **gerente**, que têm permissões diferentes.
+O sistema tem cadastro e listagem de **clientes**, **materiais** e **pedidos**, além de **solicitações de desconto** nos pedidos.
+
+O sistema tem **um único usuário: o gerente**, que faz todo o processo. Não há login, perfis, permissões nem cadastro de usuários.
 
 ## Como rodar
 
@@ -21,17 +23,14 @@ npm run preview   # serve o build localmente
 ```
 src/
 ├── components/   # componentes de layout e blocos reaproveitados
-│                 #   Header, AlternarPerfil, DetalhesPedido
+│                 #   Header, DetalhesPedido
 ├── design/       # tokens de cor/fonte e componentes visuais (Botao, BotaoLink, CabecalhoPagina)
 ├── pages/        # telas, agrupadas por entidade
 │   ├── Home.tsx
 │   ├── cliente/
 │   ├── material/
 │   ├── pedido/
-│   ├── desconto/
-│   ├── vendedor/
-│   └── gerente/
-├── perfil/       # perfil atual (vendedor/gerente) e mapa de permissões
+│   └── desconto/
 ├── routes/       # mapeamento de URLs para páginas
 ├── services/     # leitura e gravação dos dados
 ├── types/        # formato dos dados (tipos TypeScript)
@@ -44,10 +43,10 @@ As camadas têm responsabilidades separadas:
 pages  ──chama──▶  services  ──usa──▶  types
 (tela)             (dados)             (formato)
    │
-   └──usa──▶  utils (formatação e regras)  ·  perfil (o que o usuário pode fazer)
+   └──usa──▶  utils (formatação e regras)
 ```
 
-Na inicialização ([`main.tsx`](src/main.tsx)), o app atualiza os dados salvos (`atualizarDadosSalvos()`), importa os CSS de design e envolve tudo em `BrowserRouter` e `PerfilProvider`. O [`App.tsx`](src/App.tsx) só renderiza o `Header` e as rotas.
+Na inicialização ([`main.tsx`](src/main.tsx)), o app atualiza os dados salvos (`atualizarDadosSalvos()`), importa os CSS de design e envolve tudo em `BrowserRouter`. O [`App.tsx`](src/App.tsx) só renderiza o `Header` e as rotas.
 
 ### Types
 
@@ -82,9 +81,6 @@ export type TipoCliente = "vip" | "basico";
 | `Material.ts` | `Material`, `NovoMaterial` |
 | `Pedido.ts` | `Pedido`, `NovoPedido`, `ItemPedido`, `EstadoPedido`, `FormaPagamento` |
 | `Desconto.ts` | `SolicitacaoDesconto`, `NovaSolicitacaoDesconto`, `EstadoDesconto` |
-| `Vendedor.ts` | `Vendedor`, `NovoVendedor` |
-| `Gerente.ts` | `Gerente`, `NovoGerente` |
-| `Perfil.ts` | `Perfil`, `Permissao` |
 
 Ter os tipos em um lugar só garante que, ao adicionar ou mudar um campo, o compilador aponte todos os pontos do código que precisam de ajuste.
 
@@ -109,9 +105,6 @@ Funções extras de cada service:
 | `materialStorage.ts` | `nexus:materiais` | `buscarMaterial(id)`, `atualizarMaterial(id, dados)` |
 | `pedidoStorage.ts` | `nexus:pedidos` | `buscarPedido(id)`, `alterarEstadoPedido(id, estado)`, `aplicarDescontoPedido(id, percentual)`. `salvarPedido` também define `dataEmissao`. |
 | `descontoStorage.ts` | `nexus:descontos` | `pedidoAceitaDesconto(pedidoId)`, `temSolicitacaoAtiva(pedidoId)`, `alterarEstadoDesconto(id, estado)`. Não tem `remover`. |
-| `vendedorStorage.ts` | `nexus:vendedores` | — |
-| `gerenteStorage.ts` | `nexus:gerentes` | — |
-| `perfilStorage.ts` | `nexus:perfil` | Só `lerPerfil()` e `gravarPerfil(perfil)`. |
 | `versaoDados.ts` | `nexus:versao-dados` | `atualizarDadosSalvos()` (veja abaixo). |
 
 O service de desconto valida as regras de negócio e lança `Error` com a mensagem para o usuário quando a operação não é permitida; a tela mostra essa mensagem.
@@ -172,46 +165,41 @@ Para criar um componente novo: crie o arquivo na pasta, adicione os estilos em `
 
 | Componente | O que faz |
 | --- | --- |
-| `Header` | Logo, texto "Área do vendedor/gerente", seletor de perfil e menu principal. |
-| `AlternarPerfil` | Toggle **Vendedor / Gerente** que troca o perfil atual. |
+| `Header` | Logo, texto "Área do gerente" e menu principal. |
 | `DetalhesPedido` | Dados do pedido (emissão, vencimento, pagamento e, opcionalmente, cliente) e tabela de materiais com subtotal, desconto e total. |
 
 ### Pages e rotas
 
-[`src/pages/`](src/pages/) contém as telas, e [`src/routes/AppRoutes.tsx`](src/routes/AppRoutes.tsx) associa cada URL a uma tela. Toda rota, exceto a inicial, é protegida por `RotaPermitida` com a permissão indicada; qualquer URL desconhecida volta para `/`.
+[`src/pages/`](src/pages/) contém as telas, e [`src/routes/AppRoutes.tsx`](src/routes/AppRoutes.tsx) associa cada URL a uma tela. Qualquer URL desconhecida volta para `/`.
 
-| Rota | Página | Permissão |
-| --- | --- | --- |
-| `/` | `Home` | — |
-| `/clientes` | `ListarCliente` | `cliente:gerenciar` |
-| `/clientes/novo` | `CadastroCliente` | `cliente:gerenciar` |
-| `/clientes/:id/editar` | `EditarCliente` | `cliente:gerenciar` |
-| `/materiais` | `ListarMaterial` | `material:listar` |
-| `/materiais/novo` | `CadastroMaterial` | `material:gerenciar` |
-| `/materiais/:id/editar` | `EditarMaterial` | `material:gerenciar` |
-| `/pedidos` | `ListarPedido` | `pedido:listar` |
-| `/pedidos/novo` | `CadastroPedido` | `pedido:cadastrar` |
-| `/pedidos/:id` | `DetalhePedido` | `pedido:listar` |
-| `/descontos` | `ListarDesconto` | `desconto:listar` |
-| `/descontos/novo` | `CadastroDesconto` | `desconto:solicitar` |
-| `/vendedores` | `ListarVendedores` | `vendedor:gerenciar` |
-| `/vendedores/novo` | `CadastroVendedor` | `vendedor:gerenciar` |
-| `/gerentes` | `ListarGerentes` | `gerente:gerenciar` |
-| `/gerentes/novo` | `CadastroGerente` | `gerente:gerenciar` |
+| Rota | Página |
+| --- | --- |
+| `/` | `Home` |
+| `/clientes` | `ListarCliente` |
+| `/clientes/novo` | `CadastroCliente` |
+| `/clientes/:id/editar` | `EditarCliente` |
+| `/materiais` | `ListarMaterial` |
+| `/materiais/novo` | `CadastroMaterial` |
+| `/materiais/:id/editar` | `EditarMaterial` |
+| `/pedidos` | `ListarPedido` |
+| `/pedidos/novo` | `CadastroPedido` |
+| `/pedidos/:id` | `DetalhePedido` |
+| `/descontos` | `ListarDesconto` |
+| `/descontos/novo` | `CadastroDesconto` |
 
 ### Menu
 
-O menu do [`Header`](src/components/Header.tsx) é montado a partir do array `menus`. Cada menu tem um ou mais **grupos** (com título opcional), e cada link informa a permissão necessária:
+O menu do [`Header`](src/components/Header.tsx) é montado a partir do array `menus`. Cada menu tem um ou mais **grupos** (com título opcional), e cada grupo tem seus links:
 
 ```ts
-{ to: "/descontos/novo", texto: "Solicitar desconto", permissao: "desconto:solicitar" }
+{ to: "/descontos/novo", texto: "Solicitar desconto" }
 ```
 
-Links sem permissão são escondidos, e grupos ou menus que ficam vazios também somem. O menu **Pedidos** tem um segundo grupo, **Descontos**. O submenu aberto fecha ao clicar fora, ao apertar `Esc` ou ao escolher um link.
+O menu **Pedidos** tem um segundo grupo, **Descontos**. O submenu aberto fecha ao clicar fora, ao apertar `Esc` ou ao escolher um link.
 
 ## Clientes
 
-O cliente é quem compra. Ele **não tem perfil nem tela própria** no sistema: é só um cadastro, feito pelo **vendedor ou gerente**, usado para escolher o comprador ao criar um pedido.
+O cliente é quem compra. Ele **não tem perfil nem tela própria** no sistema: é só um cadastro, feito pelo gerente, usado para escolher o comprador ao criar um pedido.
 
 | Campo | Tipo | Observação |
 | --- | --- | --- |
@@ -227,7 +215,7 @@ O cliente é quem compra. Ele **não tem perfil nem tela própria** no sistema: 
 
 ## Materiais
 
-Catálogo de materiais com preço e estoque. Todos os perfis veem a lista; só o gerente cadastra, edita e remove.
+Catálogo de materiais com preço e estoque.
 
 | Campo | Tipo | Observação |
 | --- | --- | --- |
@@ -235,14 +223,14 @@ Catálogo de materiais com preço e estoque. Todos os perfis veem a lista; só o
 | `valor` | `number` | Preço unitário em R$. Maior ou igual a zero. |
 | `quantidade` | `number` | Estoque. Inteiro maior ou igual a zero. |
 
-- **Listagem:** busca pelo nome; mostra nome, valor, quantidade e data de cadastro. Para o vendedor, o botão **Novo material** e a coluna de ações não aparecem.
+- **Listagem:** busca pelo nome; mostra nome, valor, quantidade e data de cadastro.
 - **Edição:** `/materiais/:id/editar`. Alterar um material **não muda** pedidos já feitos, que guardam uma cópia do nome e do valor.
 - O botão **Remover** apaga o material na hora, sem confirmação.
 - A quantidade em estoque é só informativa: o pedido não confere nem baixa o estoque.
 
 ## Pedidos
 
-Um pedido liga um **cliente** a um ou mais **materiais**. Por isso, a tela de cadastro só abre o formulário se já existir pelo menos um cliente e um material cadastrados; caso contrário, mostra um aviso com link para o cadastro que falta (o link só aparece se o perfil puder fazer esse cadastro).
+Um pedido liga um **cliente** a um ou mais **materiais**. Por isso, a tela de cadastro só abre o formulário se já existir pelo menos um cliente e um material cadastrados; caso contrário, mostra um aviso com link para o cadastro que falta.
 
 ### Campos
 
@@ -279,13 +267,13 @@ Depois de salvar ou cancelar, a tela volta para a listagem (`/pedidos`).
 - A coluna **Itens** mostra só o primeiro material e um contador `+N` com os demais; clicar no item expande a lista completa com as quantidades.
 - O estado aparece como etiqueta colorida: verde para aprovado, amarelo para pendente e vermelho para cancelado.
 - **Ver detalhes** abre `/pedidos/:id`.
-- O botão **Remover** (só gerente) apaga o pedido na hora, sem confirmação.
+- O botão **Remover** apaga o pedido na hora, sem confirmação.
 
 ### Detalhe do pedido
 
 A tela `/pedidos/:id` mostra o estado em destaque, os dados do pedido e a tabela de materiais (via `DetalhesPedido`), com subtotal e linha de desconto quando houver.
 
-- **Alterar estado** (só gerente): escolhe o novo estado e salva com **Salvar estado**.
+- **Alterar estado:** escolhe o novo estado e salva com **Salvar estado**.
 - **Solicitar desconto:** atalho para `/descontos/novo?pedido=<id>`, já com o pedido selecionado. Só aparece se o pedido aceitar desconto (pendente, sem solicitação ativa e abaixo do máximo da categoria).
 
 ## Descontos
@@ -297,7 +285,7 @@ Regras (centralizadas em [`src/utils/desconto.ts`](src/utils/desconto.ts) e [`sr
 | Básico | 0% | 5% ou 10% |
 | VIP | 5% | 10% ou 15% |
 
-- A solicitação precisa da **aprovação do gerente**. Ao aprovar, o percentual **substitui** o desconto do pedido (VIP com 15% aprovado fica com 15%, não 20%) e o valor final é recalculado.
+- A solicitação fica **pendente** até ser aprovada ou cancelada na listagem. Ao aprovar, o percentual **substitui** o desconto do pedido (VIP com 15% aprovado fica com 15%, não 20%) e o valor final é recalculado.
 - Desconto só vale para pedidos **pendentes**. Pedido aprovado ou cancelado não aparece para solicitação, e se o pedido sair de "pendente" antes da aprovação do desconto, a aprovação é recusada (a solicitação deve ser cancelada).
 - Cada pedido aceita **uma solicitação ativa** (pendente ou aprovada) por vez. Se for cancelada, pode-se pedir de novo.
 - Só aparecem os percentuais **maiores** que o desconto atual do pedido. Pedidos que já estão no desconto máximo da categoria não aparecem para solicitação.
@@ -314,62 +302,7 @@ Regras (centralizadas em [`src/utils/desconto.ts`](src/utils/desconto.ts) e [`sr
 ### Telas
 
 - **Nova solicitação** (`/descontos/novo`): escolhe o pedido, o percentual e o motivo; mostra o valor do pedido, o desconto atual e o valor final se aprovado. Aceita `?pedido=<id>` para já vir com o pedido selecionado.
-- **Listagem** (`/descontos`): filtro por estado (abre em **Pendentes**); mostra cliente, valor do pedido, desconto, valor final, motivo, data e estado. O gerente vê os botões **Aprovar** e **Cancelar** nas solicitações pendentes, que pedem confirmação antes de agir.
-
-## Vendedores
-
-Membros da equipe de vendas, cadastrados e listados **só pelo gerente**. Mesmo formato do gerente: nome, e-mail, telefone e CPF (veja abaixo). Os dados ficam na chave `nexus:vendedores`.
-
-Por enquanto o vendedor cadastrado não está ligado ao perfil "Vendedor" do seletor nem aos pedidos: é só um cadastro.
-
-## Gerentes
-
-Cadastro simples, sem dependência de outras entidades. Os dados ficam na chave `nexus:gerentes`.
-
-| Campo | Tipo | Observação |
-| --- | --- | --- |
-| `nome` | `string` | Obrigatório. |
-| `email` | `string` | Obrigatório. |
-| `telefone` | `string` | Obrigatório. Máscara automática e validação de fixo ou celular. |
-| `cpf` | `number` | Obrigatório. Guardado só com os dígitos. |
-
-Vale para gerentes e vendedores:
-
-- No formulário, o CPF aceita só dígitos (até 11) e é formatado como `000.000.000-00` enquanto se digita.
-- O CPF é salvo como `number`, então **zeros à esquerda se perdem** (`012...` vira `12...`). A listagem completa os zeros com `padStart(11, "0")` antes de formatar.
-- A listagem tem busca pelo nome (ignora acentos e maiúsculas) e mostra nome, e-mail, telefone, CPF e data de cadastro.
-- O botão **Remover** apaga o registro na hora, sem confirmação.
-- Depois de salvar ou cancelar, a tela volta para a listagem.
-
-## Perfis (vendedor × gerente)
-
-O toggle **Vendedor / Gerente** no topo da tela troca a visão do sistema. O perfil escolhido fica salvo em `nexus:perfil` (padrão: gerente). Não há login: é uma simulação das duas visões.
-
-| Permissão | Chave | Gerente | Vendedor |
-| --- | --- | :---: | :---: |
-| Cadastrar, editar, listar e remover clientes | `cliente:gerenciar` | ✔ | ✔ |
-| Ver o catálogo de materiais | `material:listar` | ✔ | ✔ |
-| Cadastrar, editar e remover materiais | `material:gerenciar` | ✔ | — |
-| Listar pedidos e ver detalhes | `pedido:listar` | ✔ | ✔ |
-| Cadastrar pedido | `pedido:cadastrar` | ✔ | ✔ |
-| Alterar o estado de um pedido | `pedido:alterarEstado` | ✔ | — |
-| Remover pedido | `pedido:remover` | ✔ | — |
-| Acompanhar solicitações de desconto | `desconto:listar` | ✔ | ✔ |
-| Solicitar desconto | `desconto:solicitar` | ✔ | ✔ |
-| Aprovar ou cancelar desconto | `desconto:avaliar` | ✔ | — |
-| Cadastrar, listar e remover vendedores | `vendedor:gerenciar` | ✔ | — |
-| Cadastrar, listar e remover gerentes | `gerente:gerenciar` | ✔ | — |
-
-Como funciona ([`src/perfil/`](src/perfil/)):
-
-| Arquivo | Papel |
-| --- | --- |
-| `permissoes.ts` | Mapa `PERMISSOES` (perfil → lista de permissões), `NOME_PERFIL` e `temPermissao(perfil, permissao)`. **É o único lugar da regra.** |
-| `PerfilProvider.tsx` | Guarda o perfil atual, lê/grava no storage e expõe `perfil`, `alterarPerfil` e `pode`. |
-| `PerfilContext.ts` | Contexto e hook `usePerfil()`. |
-| `RotaPermitida.tsx` | Envolve uma rota e redireciona para `/` se o perfil não tiver a permissão. |
-
-Menus, rotas e botões perguntam ao perfil atual com `usePerfil().pode("permissao")`. Para mudar quem pode o quê, edite só o mapa `PERMISSOES`; para criar uma permissão nova, adicione-a também ao tipo `Permissao` em [`src/types/Perfil.ts`](src/types/Perfil.ts).
+- **Listagem** (`/descontos`): filtro por estado (abre em **Pendentes**); mostra cliente, valor do pedido, desconto, valor final, motivo, data e estado. As solicitações pendentes têm os botões **Aprovar** e **Cancelar**, que pedem confirmação antes de agir.
 
 ## Adicionando uma nova entidade
 
@@ -377,8 +310,7 @@ Exemplo com `Fornecedor`:
 
 1. **Tipo:** crie `src/types/Fornecedor.ts` com `interface Fornecedor` e `type NovoFornecedor = Omit<Fornecedor, "id" | "criadoEm">`.
 2. **Service:** crie `src/services/fornecedorStorage.ts` com `listarFornecedores`, `salvarFornecedor` e `removerFornecedor`, usando a chave `nexus:fornecedores`.
-3. **Permissão:** adicione `"fornecedor:gerenciar"` ao tipo `Permissao` e aos perfis que devem ter acesso em `permissoes.ts`.
-4. **Páginas:** crie `src/pages/fornecedor/ListarFornecedor.tsx` e `CadastroFornecedor.tsx`, que chamam o service e usam os componentes de `design/`.
-5. **Rotas:** registre `/fornecedores` e `/fornecedores/novo` em `AppRoutes.tsx`, envolvendo cada uma em `<RotaPermitida permissao="fornecedor:gerenciar">`.
-6. **Menu:** adicione o item no array `menus` do `Header.tsx`, com a permissão em cada link.
-7. **Versão dos dados:** só é necessária se você mudar o formato de uma chave que já existe; uma chave nova não precisa de migração.
+3. **Páginas:** crie `src/pages/fornecedor/ListarFornecedor.tsx` e `CadastroFornecedor.tsx`, que chamam o service e usam os componentes de `design/`.
+4. **Rotas:** registre `/fornecedores` e `/fornecedores/novo` em `AppRoutes.tsx`.
+5. **Menu:** adicione o item no array `menus` do `Header.tsx`.
+6. **Versão dos dados:** só é necessária se você mudar o formato de uma chave que já existe; uma chave nova não precisa de migração.
