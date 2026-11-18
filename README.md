@@ -16,7 +16,7 @@ npm run lint      # ESLint
 npm run preview   # serve o build localmente
 ```
 
-> Ainda não há backend: os dados ficam no `localStorage` do navegador (veja [Services](#services)). Limpar os dados do site apaga os cadastros.
+> Ainda não há backend: os dados ficam no `localStorage` do navegador (veja [Services](#services)). Limpar os dados do site apaga os cadastros. Para ligar o front a uma API, siga [Conectando a uma API REST](#conectando-a-uma-api-rest).
 
 ## Estrutura de pastas
 
@@ -109,7 +109,7 @@ Funções extras de cada service:
 
 O service de desconto valida as regras de negócio e lança `Error` com a mensagem para o usuário quando a operação não é permitida; a tela mostra essa mensagem.
 
-**Por que essa camada existe:** quando houver uma API, basta reescrever os services (por exemplo, trocar o `localStorage` por `fetch`), sem mexer nas telas. A única mudança nas páginas será tratar o retorno assíncrono (`async`/`await`). Regras como a geração de `id` e da data também ficam em um único ponto.
+**Por que essa camada existe:** quando houver uma API, basta reescrever os services (por exemplo, trocar o `localStorage` por `fetch`), sem mexer nas telas. A única mudança nas páginas será tratar o retorno assíncrono (`async`/`await`). Regras como a geração de `id` e da data também ficam em um único ponto. O passo a passo está em [Conectando a uma API REST](#conectando-a-uma-api-rest).
 
 #### Versão dos dados
 
@@ -303,6 +303,432 @@ Regras (centralizadas em [`src/utils/desconto.ts`](src/utils/desconto.ts) e [`sr
 
 - **Nova solicitação** (`/descontos/novo`): escolhe o pedido, o percentual e o motivo; mostra o valor do pedido, o desconto atual e o valor final se aprovado. Aceita `?pedido=<id>` para já vir com o pedido selecionado.
 - **Listagem** (`/descontos`): filtro por estado (abre em **Pendentes**); mostra cliente, valor do pedido, desconto, valor final, motivo, data e estado. As solicitações pendentes têm os botões **Aprovar** e **Cancelar**, que pedem confirmação antes de agir.
+
+## Conectando a uma API REST
+
+Este guia mostra como trocar o `localStorage` por um backend acessado via HTTP/JSON. A troca acontece em **três pontos**:
+
+```
+pages  ──chama──▶  services  ──usa──▶  api.ts  ──HTTP──▶  backend
+(tela)             (um por entidade)   (fetch central)
+```
+
+1. **`src/services/api.ts`** (novo): única função que faz `fetch`, monta a URL, envia JSON e trata erros.
+2. **Services** (novos arquivos `*Api.ts`): mesmas funções de hoje (`listarClientes`, `salvarCliente`...), mas `async` e chamando a API.
+3. **Páginas**: passam a esperar o retorno (`await`), com estados de *carregando* e *erro*.
+
+Os `types/`, `utils/`, `design/` e `components/` não mudam.
+
+> Faça a migração **uma entidade por vez**, na ordem Cliente → Material → Pedido → Desconto (pedido depende de cliente e material; desconto depende de pedido). Cada etapa deve compilar (`npm run build`) e funcionar antes da próxima.
+
+### Passo 1 — Combinar o contrato com o backend
+
+O backend precisa oferecer os endpoints abaixo, recebendo e devolvendo JSON no mesmo formato dos tipos em [`src/types/`](src/types/). O prefixo `/api` é uma sugestão.
+
+**Clientes e materiais** (`{recurso}` = `clientes` ou `materiais`):
+
+| Função no front | Método e rota | Corpo enviado | Resposta |
+| --- | --- | --- | --- |
+| `listarX()` | `GET /api/{recurso}` | — | `200` com `X[]` |
+| `buscarX(id)` | `GET /api/{recurso}/{id}` | — | `200` com `X` ou `404` |
+| `salvarX(dados)` | `POST /api/{recurso}` | `NovoX` | `201` com `X` completo |
+| `atualizarX(id, dados)` | `PUT /api/{recurso}/{id}` | `NovoX` | `200` com `X` |
+| `removerX(id)` | `DELETE /api/{recurso}/{id}` | — | `204` |
+
+**Pedidos:**
+
+| Função no front | Método e rota | Corpo enviado | Resposta |
+| --- | --- | --- | --- |
+| `listarPedidos()` | `GET /api/pedidos` | — | `200` com `Pedido[]` |
+| `buscarPedido(id)` | `GET /api/pedidos/{id}` | — | `200` com `Pedido` ou `404` |
+| `salvarPedido(dados)` | `POST /api/pedidos` | `NovoPedido` | `201` com `Pedido` |
+| `removerPedido(id)` | `DELETE /api/pedidos/{id}` | — | `204` |
+| `alterarEstadoPedido(id, estado)` | `PATCH /api/pedidos/{id}/estado` | `{ "estadoPedido": "APROVADO" }` | `200` com `Pedido` |
+
+**Descontos:**
+
+| Função no front | Método e rota | Corpo enviado | Resposta |
+| --- | --- | --- | --- |
+| `listarDescontos()` | `GET /api/descontos` | — | `200` com `SolicitacaoDesconto[]` |
+| `salvarDesconto(dados)` | `POST /api/descontos` | `NovaSolicitacaoDesconto` | `201` com `SolicitacaoDesconto` |
+| `alterarEstadoDesconto(id, estado)` | `PATCH /api/descontos/{id}/estado` | `{ "estado": "APROVADA" }` | `200` com `SolicitacaoDesconto` |
+
+**Responsabilidades que passam para o backend:**
+
+- Gerar `id`, `criadoEm` e, no pedido, `dataEmissao`. O front **não envia** esses campos (por isso existem os tipos `NovoX`).
+- Validar as regras de negócio que hoje estão em [`descontoStorage.ts`](src/services/descontoStorage.ts): só pedido `PENDENTE` aceita desconto, uma solicitação ativa por pedido e, ao aprovar, aplicar o percentual no pedido (`percentualDesconto` e `valorTotal`). O front pode continuar fazendo as mesmas checagens para dar retorno rápido na tela, mas **quem decide é o backend**.
+- Validar o limite de crédito, a data de vencimento e os demais campos obrigatórios.
+
+**Formato dos erros:** quando recusar uma operação, o backend deve responder `4xx` com uma mensagem legível, por exemplo:
+
+```json
+{ "mensagem": "Este pedido já tem uma solicitação de desconto pendente ou aprovada." }
+```
+
+O `api.ts` (passo 3) lê esse campo e a tela mostra o texto, igual acontece hoje com os `Error` do service de desconto.
+
+**Datas e números:** datas trafegam como texto ISO (`"2026-11-18T14:30:00.000Z"`); `dataVencimento` continua `"AAAA-MM-DD"`. `cnpj`, `valor`, `limiteCredito` etc. são números JSON.
+
+### Passo 2 — Configurar a URL da API
+
+Copie o [`.env.example`](.env.example) para **`.env.local`** na raiz (já ignorado pelo Git pela regra `*.local`) e ajuste:
+
+```bash
+VITE_API_URL=/api                          # prefixo usado pelo front
+API_PROXY_TARGET=http://localhost:8080     # endereço do backend (proxy do npm run dev)
+```
+
+O tipo de `VITE_API_URL` está declarado em [`src/vite-env.d.ts`](src/vite-env.d.ts).
+
+Só variáveis com prefixo `VITE_` ficam visíveis no front, via `import.meta.env.VITE_API_URL`. Não coloque segredos nelas: tudo vai para o código entregue ao navegador.
+
+**Evitando erro de CORS no desenvolvimento:** o front roda em `http://localhost:5173` e o backend em outra porta, o que faz o navegador bloquear as chamadas. Por isso o [`vite.config.ts`](vite.config.ts) tem um proxy que repassa `/api` para o `API_PROXY_TARGET`:
+
+```ts
+const env = loadEnv(mode, process.cwd(), "");
+
+server: {
+  proxy: {
+    "/api": env.API_PROXY_TARGET || "http://localhost:8080",
+  },
+},
+```
+
+Assim o front chama `/api/clientes` e o Vite repassa para `http://localhost:8080/api/clientes`. Se o backend não usar o prefixo `/api`, adicione `rewrite: (caminho) => caminho.replace(/^\/api/, "")` no proxy.
+
+**Em produção:** o proxy do Vite não existe depois do `npm run build`. Escolha uma das opções:
+
+- servir front e backend no **mesmo domínio** (ex.: Nginx entrega o `dist/` e repassa `/api` para o backend), mantendo `VITE_API_URL=/api`; ou
+- usar a URL completa (`VITE_API_URL=https://api.exemplo.com.br`) em um `.env.production` e **liberar CORS no backend** para o domínio do front.
+
+A variável é lida no momento do build: mudar o `.env` exige rodar `npm run build` de novo.
+
+### Passo 3 — Criar o cliente HTTP (`src/services/api.ts`)
+
+Todas as chamadas passam por esta função. Ela usa o `fetch` nativo (não é preciso instalar nada):
+
+```ts
+const BASE_URL = import.meta.env.VITE_API_URL ?? "/api";
+
+/** Erro de uma resposta HTTP com status 4xx ou 5xx. A mensagem já vem pronta para a tela. */
+export class ErroApi extends Error {
+  status: number;
+
+  constructor(status: number, mensagem: string) {
+    super(mensagem);
+    this.status = status;
+  }
+}
+
+async function lerMensagemDeErro(resposta: Response): Promise<string> {
+  try {
+    const corpo = await resposta.json();
+    if (corpo?.mensagem) return corpo.mensagem;
+  } catch {
+    // Corpo vazio ou não é JSON: usa a mensagem genérica abaixo.
+  }
+  return `Erro ${resposta.status} ao falar com o servidor.`;
+}
+
+export async function api<T>(caminho: string, opcoes: RequestInit = {}): Promise<T> {
+  let resposta: Response;
+  try {
+    resposta = await fetch(`${BASE_URL}${caminho}`, {
+      ...opcoes,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        ...opcoes.headers,
+      },
+    });
+  } catch {
+    throw new ErroApi(0, "Não foi possível conectar ao servidor. Verifique sua conexão.");
+  }
+
+  if (!resposta.ok) {
+    throw new ErroApi(resposta.status, await lerMensagemDeErro(resposta));
+  }
+
+  // 204 No Content (ex.: DELETE) não tem corpo.
+  if (resposta.status === 204) return undefined as T;
+  return (await resposta.json()) as T;
+}
+
+/** Atalho para enviar um objeto como JSON. */
+export const json = (dados: unknown) => JSON.stringify(dados);
+```
+
+Pontos importantes:
+
+- O `fetch` **não** lança erro em respostas `404` ou `500`; por isso conferimos `resposta.ok` e lançamos `ErroApi`.
+- Falha de rede (servidor fora do ar, CORS bloqueado) cai no `catch` e vira `ErroApi` com status `0`.
+- Como `ErroApi` herda de `Error`, as telas continuam usando `e.message` como fazem hoje.
+
+### Passo 4 — Reescrever os services
+
+Crie um arquivo novo por entidade (ex.: `clienteApi.ts`) com **os mesmos nomes de função** do `*Storage.ts`. Manter os nomes faz com que, nas páginas, a mudança seja só no `import` e no `await`.
+
+**`src/services/clienteApi.ts`:**
+
+```ts
+import type { Cliente, NovoCliente } from "../types/Cliente.ts";
+import { api, ErroApi, json } from "./api.ts";
+
+export function listarClientes(): Promise<Cliente[]> {
+  return api<Cliente[]>("/clientes");
+}
+
+/** Retorna undefined quando o cliente não existe (404), como a versão com localStorage. */
+export async function buscarCliente(id: string): Promise<Cliente | undefined> {
+  try {
+    return await api<Cliente>(`/clientes/${id}`);
+  } catch (e) {
+    if (e instanceof ErroApi && e.status === 404) return undefined;
+    throw e;
+  }
+}
+
+export function salvarCliente(dados: NovoCliente): Promise<Cliente> {
+  return api<Cliente>("/clientes", { method: "POST", body: json(dados) });
+}
+
+export function atualizarCliente(id: string, dados: NovoCliente): Promise<Cliente> {
+  return api<Cliente>(`/clientes/${id}`, { method: "PUT", body: json(dados) });
+}
+
+export function removerCliente(id: string): Promise<void> {
+  return api<void>(`/clientes/${id}`, { method: "DELETE" });
+}
+```
+
+`materialApi.ts` segue exatamente o mesmo modelo, trocando `/clientes` por `/materiais`.
+
+**`src/services/pedidoApi.ts`** — além do CRUD, a troca de estado:
+
+```ts
+export function alterarEstadoPedido(id: string, estadoPedido: EstadoPedido): Promise<Pedido> {
+  return api<Pedido>(`/pedidos/${id}/estado`, { method: "PATCH", body: json({ estadoPedido }) });
+}
+```
+
+`aplicarDescontoPedido` **deixa de existir no front**: o backend aplica o desconto quando a solicitação é aprovada.
+
+**`src/services/descontoApi.ts`** — as validações passam para o backend; o front só repassa:
+
+```ts
+export function listarDescontos(): Promise<SolicitacaoDesconto[]> {
+  return api<SolicitacaoDesconto[]>("/descontos");
+}
+
+export function salvarDesconto(dados: NovaSolicitacaoDesconto): Promise<SolicitacaoDesconto> {
+  return api<SolicitacaoDesconto>("/descontos", { method: "POST", body: json(dados) });
+}
+
+export function alterarEstadoDesconto(id: string, estado: EstadoDesconto): Promise<SolicitacaoDesconto> {
+  return api<SolicitacaoDesconto>(`/descontos/${id}/estado`, { method: "PATCH", body: json({ estado }) });
+}
+
+/** Função pura: recebe a lista já carregada, sem chamar a API. */
+export function temSolicitacaoAtiva(pedidoId: string, descontos: SolicitacaoDesconto[]): boolean {
+  return descontos.some((d) => d.pedidoId === pedidoId && d.estado !== "CANCELADA");
+}
+```
+
+Como `temSolicitacaoAtiva` passa a exigir a lista, a página que a usa (por exemplo, `DetalhePedido`) precisa carregar os descontos com `listarDescontos()` antes.
+
+### Passo 5 — Adaptar as páginas
+
+Troque o `import` do `*Storage.ts` pelo `*Api.ts` correspondente. A partir daí o TypeScript aponta todos os lugares que ainda tratam o retorno como síncrono (por exemplo, um `Promise<Cliente[]>` sendo usado como `Cliente[]`). Rode `npm run build` para ver a lista.
+
+| Página | Usa |
+| --- | --- |
+| `ListarCliente`, `CadastroCliente`, `EditarCliente` | `clienteApi` |
+| `ListarMaterial`, `CadastroMaterial`, `EditarMaterial` | `materialApi` |
+| `ListarPedido`, `CadastroPedido`, `DetalhePedido` | `pedidoApi` (+ `clienteApi`, `materialApi`, `descontoApi`) |
+| `ListarDesconto`, `CadastroDesconto` | `descontoApi` (+ `pedidoApi`) |
+
+#### Listagens: carregar com `useEffect`
+
+Antes (síncrono):
+
+```tsx
+const [clientes, setClientes] = useState<Cliente[]>(listarClientes);
+```
+
+Depois:
+
+```tsx
+import { useEffect, useState } from "react";
+import { listarClientes, removerCliente } from "../../services/clienteApi.ts";
+
+const [clientes, setClientes] = useState<Cliente[]>([]);
+const [carregando, setCarregando] = useState(true);
+const [erro, setErro] = useState("");
+
+useEffect(() => {
+  listarClientes()
+    .then(setClientes)
+    .catch((e: Error) => setErro(e.message))
+    .finally(() => setCarregando(false));
+}, []);
+```
+
+E no JSX, antes da tabela:
+
+```tsx
+{carregando && <p className="lista-vazia">Carregando...</p>}
+{erro && <p className="mensagem-erro">{erro}</p>}
+```
+
+Ajuste a mensagem de lista vazia para só aparecer quando `!carregando && !erro`.
+
+#### Ações: `async`/`await` com `try/catch`
+
+```tsx
+async function handleRemover(cliente: Cliente) {
+  try {
+    await removerCliente(cliente.id);
+    setClientes((atual) => atual.filter((c) => c.id !== cliente.id));
+  } catch (e) {
+    setErro((e as Error).message);
+  }
+}
+```
+
+Atualize a lista local depois do sucesso, em vez de chamar `listarClientes()` de novo. Isso evita uma requisição a mais.
+
+#### Formulários: esperar salvar antes de navegar
+
+```tsx
+const [salvando, setSalvando] = useState(false);
+
+async function handleSubmit() {
+  // ...validações de tela continuam iguais...
+  setSalvando(true);
+  try {
+    await salvarCliente({ ...form, nome: form.nome.trim(), email: form.email.trim(), cnpj: Number(cnpj) });
+    navigate("/clientes");
+  } catch (e) {
+    setErro((e as Error).message);
+  } finally {
+    setSalvando(false);
+  }
+}
+```
+
+Desabilite o botão enquanto salva, para evitar cadastro duplicado com duplo clique:
+
+```tsx
+<Botao type="submit" disabled={salvando}>
+  {salvando ? "Salvando..." : "Salvar cliente"}
+</Botao>
+```
+
+#### Telas de edição e detalhe: carregar pelo `id` da URL
+
+Em `EditarCliente`, `EditarMaterial` e `DetalhePedido`, o registro deixa de vir no `useState(() => buscarX(id))`:
+
+```tsx
+const { id = "" } = useParams();
+const [pedido, setPedido] = useState<Pedido>();
+const [carregando, setCarregando] = useState(true);
+
+useEffect(() => {
+  buscarPedido(id)
+    .then(setPedido)
+    .catch((e: Error) => setMensagem(e.message))
+    .finally(() => setCarregando(false));
+}, [id]);
+
+if (carregando) return <main className="pagina-lista"><p>Carregando...</p></main>;
+if (!pedido) { /* mensagem "Pedido não encontrado" que já existe */ }
+```
+
+Depois de uma ação, use o registro que a API devolveu:
+
+```tsx
+async function handleSalvarEstado() {
+  try {
+    setPedido(await alterarEstadoPedido(id, estado));
+    setMensagem("Estado do pedido atualizado.");
+  } catch (e) {
+    setMensagem((e as Error).message);
+  }
+}
+```
+
+#### Telas que dependem de várias listas
+
+`CadastroPedido` precisa de clientes e materiais; `CadastroDesconto`, de pedidos e descontos. Carregue em paralelo com `Promise.all`:
+
+```tsx
+useEffect(() => {
+  Promise.all([listarClientes(), listarMateriais()])
+    .then(([clientes, materiais]) => {
+      setClientes(clientes);
+      setMateriais(materiais);
+    })
+    .catch((e: Error) => setErro(e.message))
+    .finally(() => setCarregando(false));
+}, []);
+```
+
+O aviso "cadastre um cliente/material primeiro" só deve aparecer depois que o carregamento terminar.
+
+### Passo 6 — Limpeza
+
+Quando **todas** as entidades estiverem usando a API:
+
+1. Apague os arquivos `clienteStorage.ts`, `materialStorage.ts`, `pedidoStorage.ts`, `descontoStorage.ts` e `versaoDados.ts`.
+2. Remova a chamada `atualizarDadosSalvos()` do [`main.tsx`](src/main.tsx). Daqui em diante, mudanças de formato dos dados são migradas **no banco do backend**, não no navegador.
+3. Atualize este README: a nota em [Como rodar](#como-rodar), a seção [Services](#services) e o passo 2 de [Adicionando uma nova entidade](#adicionando-uma-nova-entidade) (criar `fornecedorApi.ts` em vez de `fornecedorStorage.ts`).
+4. Se precisar levar os dados que já estão no navegador para o backend, faça uma exportação única: no console do navegador, `copy(localStorage.getItem("nexus:clientes"))` copia o JSON, que pode ser importado por um script no backend.
+
+### Passo 7 (opcional) — Autenticação
+
+Hoje o sistema não tem login. Se o backend passar a exigir um token (ex.: JWT), o único arquivo do front que muda é o `api.ts`:
+
+```ts
+const token = localStorage.getItem("nexus:token");
+
+resposta = await fetch(`${BASE_URL}${caminho}`, {
+  ...opcoes,
+  headers: {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...opcoes.headers,
+  },
+});
+
+if (resposta.status === 401) {
+  localStorage.removeItem("nexus:token");
+  window.location.href = "/login";
+}
+```
+
+Também será preciso criar a tela `/login`, que chama o endpoint de autenticação e salva o token.
+
+### Checklist de verificação
+
+Para cada entidade migrada:
+
+- [ ] `npm run build` e `npm run lint` passam sem erros.
+- [ ] Na aba **Network** do DevTools, as chamadas aparecem com o método e a rota esperados e status `2xx`.
+- [ ] Listar, criar, editar e remover funcionam, e os dados continuam lá depois de recarregar a página (**F5**).
+- [ ] Com o backend desligado, a tela mostra a mensagem de erro em vez de quebrar ou ficar em branco.
+- [ ] Uma regra recusada pelo backend (ex.: segunda solicitação de desconto para o mesmo pedido) mostra a mensagem enviada pelo servidor.
+- [ ] O botão de salvar fica desabilitado enquanto a requisição está em andamento.
+
+### Problemas comuns
+
+| Sintoma | Causa provável | Solução |
+| --- | --- | --- |
+| Erro de **CORS** no console | Front e backend em origens diferentes, sem proxy | Configure o proxy do Vite (passo 2) ou libere CORS no backend. |
+| `404` em todas as rotas | Prefixo `/api` diferente entre front e backend | Confira `VITE_API_URL` e o `rewrite` do proxy. |
+| `import.meta.env.VITE_API_URL` vem `undefined` | Variável sem prefixo `VITE_`, ou servidor não reiniciado | Use o prefixo e reinicie o `npm run dev` depois de mudar o `.env`. |
+| Tela mostra a lista vazia por um instante e depois os dados | Mensagem de vazio aparecendo durante o carregamento | Só mostre "nenhum item" quando `!carregando`. |
+| `Unexpected end of JSON input` | Backend respondeu `200` sem corpo | O backend deve responder `204` quando não há corpo (o `api.ts` já trata). |
+| Funciona no `dev`, falha no build publicado | Proxy só existe no `npm run dev` | Veja "Em produção" no passo 2. |
 
 ## Adicionando uma nova entidade
 
