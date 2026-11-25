@@ -1,38 +1,31 @@
-import type { Cliente, NovoCliente } from "../types/Cliente.ts";
+import type { Cliente } from "../types/Cliente.ts";
 
-const CHAVE = "nexus:clientes";
-
-export function listarClientes(): Cliente[] {
+export async function listarClientes(): Promise<Cliente[]> {
   try {
-    const dados = localStorage.getItem(CHAVE);
-    return dados ? (JSON.parse(dados) as Cliente[]) : [];
-  } catch {
-    return [];
+    const res = await fetch('http://localhost:8080/clientes');
+    const dados = await res.json()
+    return dados;
+  } catch (e) {
+    console.error(e)
   }
 }
 
-function gravar(clientes: Cliente[]) {
-  localStorage.setItem(CHAVE, JSON.stringify(clientes));
-}
-
-export function salvarCliente(dados: NovoCliente): Cliente {
-  const cliente: Cliente = {
-    ...dados,
-    id: crypto.randomUUID(),
-    criadoEm: new Date().toISOString(),
-  };
-  gravar([...listarClientes(), cliente]);
-  return cliente;
+export async function gravar(clientes: Cliente) {
+  const res = await fetch('http://localhost:8080/clientes', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ clientes })
+  })
 }
 
 export function removerCliente(id: string) {
-  gravar(listarClientes().filter((c) => c.id !== id));
 }
 
-export function buscarCliente(id: string): Cliente | undefined {
-  return listarClientes().find((c) => c.id === id);
+export function buscarCliente(id: string): Cliente | any {
+
 }
 
-export function atualizarCliente(id: string, dados: NovoCliente) {
-  gravar(listarClientes().map((c) => (c.id === id ? { ...c, ...dados } : c)));
+export function atualizarCliente(id: string, dados: Cliente) {
 }
