@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import type { FormaPagamento, ItemPedido } from "../../types/Pedido.ts";
-import { listarClientes } from "../../services/clienteStorage.ts";
+import { listarClientes } from "../../services/clienteService.ts";
 import { listarMateriais } from "../../services/materialStorage.ts";
 import { salvarPedido } from "../../services/pedidoStorage.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";

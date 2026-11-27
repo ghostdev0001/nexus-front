@@ -1,44 +1,51 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Cliente } from "../../types/Cliente.ts";
-import { listarClientes, removerCliente } from "../../services/clienteStorage.ts";
+import { listarClientes } from "../../services/clienteService.ts";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
 
 function ListarCliente() {
 
-const [clientes, setClientes] = useState<Cliente[]>(listarClientes);
-const [busca, setBusca] = useState("");
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [busca, setBusca] = useState("");
+  useEffect(() => {
+    async function carregar() {
+      try {
+        const dados = await listarClientes();
+        setClientes(dados);
+      } catch (e) {
+        console.error(e)
+      }
+    }
+    carregar();
+  }, []);
 
-const normalizar = (texto?: string | null): string =>
-  (texto ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
+  const normalizar = (texto?: string | null): string =>
+    (texto ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
 
-const termo = normalizar(busca);
+  const termo = normalizar(busca);
 
-const formatarCnpj = (cnpj?: number): string => {
-  if (!cnpj) return "—";
-  return String(cnpj)
-    .padStart(14, "0")
-    .replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
-};
+  const formatarCnpj = (cnpj?: number): string => {
+    if (!cnpj) return "—";
+    return String(cnpj)
+      .padStart(14, "0")
+      .replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+  };
 
-const formatarMoeda = (valor?: number): string =>
-  valor == null
-    ? "—"
-    : valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const formatarMoeda = (valor?: number): string =>
+    valor == null
+      ? "—"
+      : valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const filtrados = clientes.filter(
-  (c) =>
-    normalizar(c.nome).includes(termo) ||
-    normalizar(c.email).includes(termo),
-);
+  const filtrados = clientes.filter(
+    (c) =>
+      normalizar(c.nome).includes(termo) ||
+      normalizar(c.email).includes(termo),
+  );
 
-function handleRemover(cliente: Cliente) {
-  removerCliente(cliente.id);
-  setClientes(listarClientes());
-  }
 
   return (
     <main className="pagina-lista">
@@ -83,26 +90,22 @@ function handleRemover(cliente: Cliente) {
               </thead>
               <tbody>
                 {filtrados.map((cliente) => (
-                  <tr key={cliente.id}>
+                  <tr key={cliente.cnpj}>
                     <td>{cliente.nome}</td>
-                    <td>{formatarCnpj(cliente.cnpj)}</td>
-                    <td>{cliente.telefone || "—"}</td>
-                    <td>{cliente.email || "—"}</td>
+                    <td>{cliente.telefone}</td>
+                    <td>{cliente.email}</td>
                     <td>
-                      <span className={`etiqueta etiqueta-${cliente.tipo}`}>
-                        {cliente.tipo === "vip" ? "VIP" : "Básico"}
+                      <span className={`etiqueta etiqueta-${cliente.categoria}`}>
                       </span>
                     </td>
-                    <td>{formatarMoeda(cliente.limiteCredito)}</td>
-                    <td>{new Date(cliente.criadoEm).toLocaleDateString("pt-BR")}</td>
+                    <td>{formatarMoeda(cliente.limite)}</td>
                     <td>
                       <div className="acoes-linha">
-                        <BotaoLink variante="secundario" to={`/clientes/${cliente.id}/editar`}>
+                        <BotaoLink variante="secundario" to={""}>
                           Editar
                         </BotaoLink>
                         <Botao
                           variante="perigo"
-                          onClick={() => handleRemover(cliente)}
                         >
                           Remover
                         </Botao>

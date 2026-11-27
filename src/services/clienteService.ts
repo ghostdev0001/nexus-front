@@ -10,13 +10,13 @@ export async function listarClientes(): Promise<Cliente[]> {
   }
 }
 
-export async function gravar(clientes: Cliente) {
-  const res = await fetch('http://localhost:8080/clientes', {
+export async function gravar(cliente: Cliente) {
+  await fetch('http://localhost:8080/clientes', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ clientes })
+    body: JSON.stringify(cliente)
   })
 }
 

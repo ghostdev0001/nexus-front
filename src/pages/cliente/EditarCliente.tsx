@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { NovoCliente } from "../../types/Cliente.ts";
-import { atualizarCliente, buscarCliente } from "../../services/clienteStorage.ts";
+import { atualizarCliente, buscarCliente } from "../../services/clienteService.ts";
 import { cnpj as formatarCnpj } from "../../utils/formatar.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
 import { MENSAGEM_TELEFONE_INVALIDO, mascararTelefone, telefoneValido } from "../../utils/telefone.ts";

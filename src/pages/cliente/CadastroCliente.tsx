@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import type { Cliente } from "../../types/Cliente.ts";
-import { gravar } from "../../services/clienteStorage.ts";
-import { Botao, CabecalhoPagina } from "../../design/index.ts";
+import { gravar } from "../../services/clienteService.ts";
+import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
+
 
 function formatarCnpj(digitos: string): string {
   return digitos
@@ -10,31 +12,47 @@ function formatarCnpj(digitos: string): string {
     .replace(/\.(\d{3})(\d)/, ".$1/$2")
     .replace(/(\d{4})(\d)/, "$1-$2");
 }
+function formatarTelefone(digitos: string): string {
+  return digitos
+    .replace(/\D/g, '')
+    .slice(0, 13)
+    .replace(/^(\d{2})(\d{2})/, '+$1 ($2) ')
+    .replace(/^\+(\d{2}) \((\d{2})(\d)/, '+$1 ($2) $3')
+    .replace(/(\d{5})(\d)/, '$1-$2')
+}
 
 function CadastroCliente() {
-
+  const navigate = useNavigate();
   const novo: Cliente = { nome: "", email: "", telefone: "", limite: 0, cnpj: "", categoria: "BASICO" }
-
   const [form, setForm] = useState<Cliente>(novo);
-  const [erro, setErro] = useState("");
-  const [cnpj, setCnpj] = useState("");
-
   function set<K extends keyof Cliente>(campo: K, valor: Cliente[K]) {
     setForm((atual) => ({ ...atual, [campo]: valor }))
   }
-
   function digitos(cnpj: string) {
     return cnpj.replace(/\D/g, "").slice(0, 14);
   }
+  function handleSalvar(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const dados = new FormData(e.currentTarget);
+    const cliente: Cliente = {
+      nome: String(dados.get('nome')),
+      email: String(dados.get('email')),
+      telefone: String(dados.get('telefone')),
+      cnpj: String(dados.get('cnpj')),
+      limite: Number(dados.get('limite')),
+      categoria: dados.get('categoria') as Cliente['categoria'],
+    }
 
+    gravar(cliente)
+    navigate("/clientes");
+
+  }
 
   return (
     <main className="pagina-cadastro">
       <form
         className="cartao-cadastro"
-        onSubmit={(e) => {
-          e.preventDefault();
-        }}
+        onSubmit={handleSalvar}
       >
         <CabecalhoPagina
           titulo="Novo cliente"
@@ -60,10 +78,10 @@ function CadastroCliente() {
               id="cliente-telefone"
               type="tel"
               required
-              placeholder="(00) 00000-0000"
-              maxLength={15}
-              value={form.telefone}
-              onChange={(e) => set("telefone", e.target.value)}
+              placeholder="+55 (00) 00000-0000"
+              maxLength={19}
+              value={formatarTelefone(form.telefone)}
+              onChange={(e) => set("telefone", e.target.value.replace(/\D/g, "").slice(0, 13))}
             />
           </div>
 
@@ -108,26 +126,22 @@ function CadastroCliente() {
           </div>
 
           <div className="campo">
-            <label htmlFor="cliente-tipo">Categoria</label>
+            <label htmlFor="cliente-categoria">Categoria</label>
             <select
               id="cliente-categoria"
               value={form.categoria}
               onChange={(e) => set("categoria", e.target.value as Cliente["categoria"])}
             >
-              <option value="vip">VIP</option>
-              <option value="basico">Básico</option>
+              <option value="VIP">VIP</option>
+              <option value="BASICO">Básico</option>
             </select>
           </div>
         </div>
 
-        {erro && <p className="mensagem-erro">{erro}</p>}
-
         <div className="acoes-cadastro">
-          <Botao variante="secundario" onClick={() => gravar(form)}>
-            Cancelar
-          </Botao>
+          <BotaoLink to="/clientes">Cancelar</BotaoLink>
 
-          <Botao type="submit">
+          <Botao type="submit" onClick={() => gravar(form)}>
             Salvar cliente
           </Botao>
         </div>
