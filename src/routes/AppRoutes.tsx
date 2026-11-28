@@ -27,7 +27,7 @@ function AppRoutes() {
         element={<CadastroCliente />}
       />
       <Route
-        path="/clientes/:id/editar"
+        path="/clientes/:cnpj"
         element={<EditarCliente />}
       />
       <Route

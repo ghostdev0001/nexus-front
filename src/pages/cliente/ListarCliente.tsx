@@ -28,13 +28,6 @@ function ListarCliente() {
 
   const termo = normalizar(busca);
 
-  const formatarCnpj = (cnpj?: number): string => {
-    if (!cnpj) return "—";
-    return String(cnpj)
-      .padStart(14, "0")
-      .replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
-  };
-
   const formatarMoeda = (valor?: number): string =>
     valor == null
       ? "—"
@@ -52,7 +45,7 @@ function ListarCliente() {
       <section className="cartao-lista">
         <CabecalhoPagina
           titulo="Clientes"
-          descricao="Consulte, busque e gerencie os clientes da carteira."
+          descricao="Consulte, busque e gerencie os clientes."
           acao={<BotaoLink to="/clientes/novo">Novo cliente</BotaoLink>}
         />
 
@@ -84,7 +77,6 @@ function ListarCliente() {
                   <th>Email</th>
                   <th>Tipo</th>
                   <th>Limite de crédito</th>
-                  <th>Cadastrado em</th>
                   <th aria-label="Ações"></th>
                 </tr>
               </thead>
@@ -101,7 +93,7 @@ function ListarCliente() {
                     <td>{formatarMoeda(cliente.limite)}</td>
                     <td>
                       <div className="acoes-linha">
-                        <BotaoLink variante="secundario" to={""}>
+                        <BotaoLink variante="secundario" to={"/clientes/${cliente.cnpj}"}>
                           Editar
                         </BotaoLink>
                         <Botao

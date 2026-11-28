@@ -2,24 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { Cliente } from "../../types/Cliente.ts";
 import { gravar } from "../../services/clienteService.ts";
-import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
-
-
-function formatarCnpj(digitos: string): string {
-  return digitos
-    .replace(/^(\d{2})(\d)/, "$1.$2")
-    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
-    .replace(/\.(\d{3})(\d)/, ".$1/$2")
-    .replace(/(\d{4})(\d)/, "$1-$2");
-}
-function formatarTelefone(digitos: string): string {
-  return digitos
-    .replace(/\D/g, '')
-    .slice(0, 13)
-    .replace(/^(\d{2})(\d{2})/, '+$1 ($2) ')
-    .replace(/^\+(\d{2}) \((\d{2})(\d)/, '+$1 ($2) $3')
-    .replace(/(\d{5})(\d)/, '$1-$2')
-}
+import { Botao, CabecalhoPagina } from "../../design/index.ts";
+import { formatarCnpj, formatarTelefone } from "../../utils/formatar.ts";
 
 function CadastroCliente() {
   const navigate = useNavigate();
@@ -31,7 +15,7 @@ function CadastroCliente() {
   function digitos(cnpj: string) {
     return cnpj.replace(/\D/g, "").slice(0, 14);
   }
-  function handleSalvar(e: React.SubmitEvent<HTMLFormElement>) {
+  function handlePost(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const dados = new FormData(e.currentTarget);
     const cliente: Cliente = {
@@ -52,7 +36,7 @@ function CadastroCliente() {
     <main className="pagina-cadastro">
       <form
         className="cartao-cadastro"
-        onSubmit={handleSalvar}
+        onSubmit={handlePost}
       >
         <CabecalhoPagina
           titulo="Novo cliente"
@@ -139,8 +123,9 @@ function CadastroCliente() {
         </div>
 
         <div className="acoes-cadastro">
-          <BotaoLink to="/clientes">Cancelar</BotaoLink>
-
+          <Botao variante="secundario" onClick={() => navigate("/clientes")}>
+            Cancelar
+          </Botao>
           <Botao type="submit" onClick={() => gravar(form)}>
             Salvar cliente
           </Botao>

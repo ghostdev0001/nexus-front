@@ -20,12 +20,13 @@ export async function gravar(cliente: Cliente) {
   })
 }
 
-export function removerCliente(id: string) {
-}
+export async function editar(cliente: Cliente) {
+  await fetch(`http://localhost:8080/clientes/${cliente.cnpj}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(cliente)
+  })
 
-export function buscarCliente(id: string): Cliente | any {
-
-}
-
-export function atualizarCliente(id: string, dados: Cliente) {
 }
