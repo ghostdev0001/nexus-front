@@ -1,44 +1,22 @@
 import { useEffect, useState } from "react";
 import type { Cliente } from "../../types/Cliente.ts";
-import { listarClientes } from "../../services/clienteService.ts";
-import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
+import { listarClientes, remover } from "../../services/clienteService.ts";
+import { BotaoLink, CabecalhoPagina } from "../../design/index.ts";
+import { formatarCnpj, formatarMoeda, formatarTelefone } from "../../utils/formatar.ts";
 
 function ListarCliente() {
-
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [busca, setBusca] = useState("");
-  useEffect(() => {
-    async function carregar() {
-      try {
-        const dados = await listarClientes();
-        setClientes(dados);
-      } catch (e) {
-        console.error(e)
-      }
+
+  async function carregar() {
+    try {
+      const dados = await listarClientes();
+      setClientes(dados);
+    } catch (e) {
+      console.error(e)
     }
-    carregar();
-  }, []);
-
-  const normalizar = (texto?: string | null): string =>
-    (texto ?? "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .trim();
-
-  const termo = normalizar(busca);
-
-  const formatarMoeda = (valor?: number): string =>
-    valor == null
-      ? "—"
-      : valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-  const filtrados = clientes.filter(
-    (c) =>
-      normalizar(c.nome).includes(termo) ||
-      normalizar(c.email).includes(termo),
-  );
-
+  }
+  carregar();
 
   return (
     <main className="pagina-lista">
@@ -54,17 +32,15 @@ function ListarCliente() {
           <input
             id="busca-cliente"
             type="search"
-            placeholder="Nome ou email"
+            placeholder="Informe o CNPJ"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
         </div>
 
-        {filtrados.length === 0 ? (
+        {clientes.length === 0 ? (
           <p className="lista-vazia">
-            {clientes.length === 0
-              ? "Nenhum cliente cadastrado ainda."
-              : "Nenhum cliente encontrado para essa busca."}
+            Nenhum cliente cadastrado ainda.
           </p>
         ) : (
           <div className="tabela-wrapper">
@@ -75,32 +51,32 @@ function ListarCliente() {
                   <th>CNPJ</th>
                   <th>Telefone</th>
                   <th>Email</th>
-                  <th>Tipo</th>
+                  <th>Categoria</th>
                   <th>Limite de crédito</th>
                   <th aria-label="Ações"></th>
                 </tr>
               </thead>
               <tbody>
-                {filtrados.map((cliente) => (
+                {clientes.map((cliente) => (
                   <tr key={cliente.cnpj}>
                     <td>{cliente.nome}</td>
-                    <td>{cliente.telefone}</td>
+                    <td>{formatarCnpj(cliente.cnpj)}</td>
+                    <td>{formatarTelefone(cliente.telefone)}</td>
                     <td>{cliente.email}</td>
-                    <td>
-                      <span className={`etiqueta etiqueta-${cliente.categoria}`}>
-                      </span>
-                    </td>
+                    <td>{cliente.categoria}</td>
                     <td>{formatarMoeda(cliente.limite)}</td>
                     <td>
                       <div className="acoes-linha">
-                        <BotaoLink variante="secundario" to={"/clientes/${cliente.cnpj}"}>
+                        <BotaoLink variante="secundario" to={`/clientes/${cliente.cnpj}`}>
                           Editar
                         </BotaoLink>
-                        <Botao
+
+                        <BotaoLink
                           variante="perigo"
+                          onClick={() => { remover(cliente.cnpj); }}
                         >
                           Remover
-                        </Botao>
+                        </BotaoLink>
                       </div>
                     </td>
                   </tr>
@@ -113,5 +89,4 @@ function ListarCliente() {
     </main>
   );
 }
-
 export default ListarCliente;

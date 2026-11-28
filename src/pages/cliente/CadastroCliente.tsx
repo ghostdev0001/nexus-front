@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { Cliente } from "../../types/Cliente.ts";
-import { gravar } from "../../services/clienteService.ts";
+import { salvar } from "../../services/clienteService.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
 import { formatarCnpj, formatarTelefone } from "../../utils/formatar.ts";
 
@@ -27,7 +27,7 @@ function CadastroCliente() {
       categoria: dados.get('categoria') as Cliente['categoria'],
     }
 
-    gravar(cliente)
+    salvar(cliente)
     navigate("/clientes");
 
   }
@@ -126,7 +126,7 @@ function CadastroCliente() {
           <Botao variante="secundario" onClick={() => navigate("/clientes")}>
             Cancelar
           </Botao>
-          <Botao type="submit" onClick={() => gravar(form)}>
+          <Botao type="submit" onClick={() => salvar(form)}>
             Salvar cliente
           </Botao>
         </div>

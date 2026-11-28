@@ -7,7 +7,7 @@ import type { Cliente } from "../../types/Cliente.ts";
 
 function EditarCliente() {
   const navigate = useNavigate();
-  const c: Cliente = { nome: "", email: "", telefone: "", limite: 0, cnpj: "", categoria: "BASICO" }
+  const c: Cliente = { nome: "", email: "", telefone: "", limite: 0, cnpj: "", categoria: "" as Cliente["categoria"] }
   const [form, setForm] = useState<Cliente>(c)
 
   function set<K extends keyof Cliente>(campo: K, valor: Cliente[K]) {

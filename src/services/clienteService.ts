@@ -10,7 +10,7 @@ export async function listarClientes(): Promise<Cliente[]> {
   }
 }
 
-export async function gravar(cliente: Cliente) {
+export async function salvar(cliente: Cliente) {
   await fetch('http://localhost:8080/clientes', {
     method: 'POST',
     headers: {
@@ -28,5 +28,14 @@ export async function editar(cliente: Cliente) {
     },
     body: JSON.stringify(cliente)
   })
+}
 
+export async function remover(cnpj: string) {
+  await fetch(`http://localhost:8080/clientes/${cnpj}`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(cnpj)
+  })
 }

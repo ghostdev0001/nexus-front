@@ -56,3 +56,9 @@ export function formatarTelefone(digitos: string): string {
     .replace(/^\+(\d{2}) \((\d{2})(\d)/, '+$1 ($2) $3')
     .replace(/(\d{5})(\d)/, '$1-$2')
 }
+
+export function formatarMoeda(valor?: number): string {
+  return valor == null
+    ? "—"
+    : valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
