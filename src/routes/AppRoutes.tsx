@@ -39,7 +39,7 @@ function AppRoutes() {
         element={<CadastroMaterial />}
       />
       <Route
-        path="/materiais/:id/editar"
+        path="/materiais/:nome"
         element={<EditarMaterial />}
       />
       <Route

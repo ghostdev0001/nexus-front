@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
 import { editar } from "../../services/clienteService.ts";
 import { formatarCnpj, formatarTelefone } from "../../utils/formatar.ts";
@@ -17,16 +17,6 @@ function EditarCliente() {
     return cnpj.replace(/\D/g, "").slice(0, 14);
   }
 
-  if (!c || !form) {
-    return (
-      <main className="pagina-cadastro">
-        <section className="cartao-cadastro">
-          <Link className="link-voltar" to="/clientes">← Clientes</Link>
-          <p className="lista-vazia">Cliente não encontrado.</p>
-        </section>
-      </main>
-    );
-  }
   async function handleEditar(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     try {

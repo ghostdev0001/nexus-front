@@ -1,14 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Cliente } from "../../types/Cliente.ts";
 import { listarClientes, remover } from "../../services/clienteService.ts";
-import { BotaoLink, CabecalhoPagina } from "../../design/index.ts";
+import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
 import { formatarCnpj, formatarMoeda, formatarTelefone } from "../../utils/formatar.ts";
 
 function ListarCliente() {
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [busca, setBusca] = useState("");
 
-  async function carregar() {
+  async function load() {
     try {
       const dados = await listarClientes();
       setClientes(dados);
@@ -16,7 +16,7 @@ function ListarCliente() {
       console.error(e)
     }
   }
-  carregar();
+  load()
 
   return (
     <main className="pagina-lista">
@@ -71,12 +71,12 @@ function ListarCliente() {
                           Editar
                         </BotaoLink>
 
-                        <BotaoLink
+                        <Botao
                           variante="perigo"
                           onClick={() => { remover(cliente.cnpj); }}
                         >
                           Remover
-                        </BotaoLink>
+                        </Botao>
                       </div>
                     </td>
                   </tr>

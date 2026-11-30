@@ -1,31 +1,25 @@
 import { useState } from "react";
-import type { Material } from "../../types/Material.ts";
-import { listarMateriais, removerMaterial } from "../../services/materialStorage.ts";
+import { useNavigate } from "react-router";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
-
-const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+import type { Material } from "../../types/Material.ts";
+import { lA, r } from "../../services/materialService.ts";
 
 function ListarMaterial() {
-  const [materiais, setMateriais] = useState<Material[]>(listarMateriais);
-  const [busca, setBusca] = useState("");
+  const navigate = useNavigate()
+  const [materiais, setMateriais] = useState<Material[]>([]);
 
-  const normalizar = (texto?: string | null): string =>
-    (texto ?? "")
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .toLowerCase()
-      .trim();
-
-  const termo = normalizar(busca);
-
-  const filtrados = materiais.filter((m) => normalizar(m.nome).includes(termo));
-
-  function handleRemover(material: Material) {
-    removerMaterial(material.id);
-    setMateriais(listarMateriais());
+  async function load() {
+    try {
+      const dados = await lA();
+      setMateriais(dados);
+    } catch (e) {
+      console.error(e)
+    }
   }
+  load()
 
   return (
+
     <main className="pagina-lista">
       <section className="cartao-lista">
         <CabecalhoPagina
@@ -33,65 +27,47 @@ function ListarMaterial() {
           descricao="Catálogo de materiais com preço e estoque."
           acao={<BotaoLink to="/materiais/novo">Novo material</BotaoLink>}
         />
-
-        <div className="campo">
-          <label htmlFor="busca-material">Buscar</label>
-          <input
-            id="busca-material"
-            type="search"
-            placeholder="Nome do material"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-          />
-        </div>
-
-        {filtrados.length === 0 ? (
-          <p className="lista-vazia">
-            {materiais.length === 0
-              ? "Nenhum material cadastrado ainda."
-              : "Nenhum material encontrado para essa busca."}
-          </p>
-        ) : (
-          <div className="tabela-wrapper">
-            <table className="tabela">
-              <thead>
-                <tr>
-                  <th>Nome</th>
-                  <th>Valor</th>
-                  <th>Quantidade</th>
-                  <th>Cadastrado em</th>
-                  <th aria-label="Ações"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtrados.map((material) => (
-                  <tr key={material.id}>
-                    <td>{material.nome}</td>
-                    <td>{moeda.format(material.valor)}</td>
-                    <td>{material.quantidade}</td>
-                    <td>{new Date(material.criadoEm).toLocaleDateString("pt-BR")}</td>
-                    <td>
-                      <div className="acoes-linha">
-                        <BotaoLink variante="secundario" to={`/materiais/${material.id}/editar`}>
-                          Editar
-                        </BotaoLink>
-                        <Botao
-                          variante="perigo"
-                          onClick={() => handleRemover(material)}
-                        >
-                          Remover
-                        </Botao>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
       </section>
+
+      <div className="tabela-wrapper">
+        <table className="tabela">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Valor</th>
+              <th>Quantidade</th>
+              <th aria-label="Ações"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {materiais.map((material) => (
+              <tr key={material.nome}>
+                <td>{material.nome}</td>
+                <td>{material.valor}</td>
+                <td>{material.quantidade}</td>
+                <td>
+                  <div className="acoes-linha">
+                    <Botao variante="secundario"
+                      onClick={() => navigate(`/materiais/${material.nome}`)}>
+                      Editar
+                    </Botao>
+
+                    <Botao
+                      variante="perigo"
+                      onClick={() => { r(material.nome) }}
+                    >
+                      Remover
+                    </Botao>
+                  </div>
+                </td>
+              </tr>
+            ))}
+
+          </tbody>
+        </table>
+      </div>
     </main>
-  );
+  )
 }
 
 export default ListarMaterial;

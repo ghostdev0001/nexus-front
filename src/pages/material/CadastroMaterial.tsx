@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { salvarMaterial } from "../../services/materialStorage.ts";
+import { salvar } from "../../services/materialService.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
+import { isN } from "../../utils/formatar.ts";
 
 function CadastroMaterial() {
-  const navigate = useNavigate();
+  const navigate = useNavigate()
   const [nome, setNome] = useState("");
   const [valor, setValor] = useState("");
   const [quantidade, setQuantidade] = useState("");
@@ -16,20 +17,11 @@ function CadastroMaterial() {
       setErro("Informe o nome do material.");
       return;
     }
-
-    const valorNum = Number(valor.replace(",", "."));
-    if (valor === "" || Number.isNaN(valorNum) || valorNum < 0) {
-      setErro("Informe um valor válido.");
-      return;
+    if (!(isN(valor) || isN(quantidade))) {
+      setErro("Informe números válidos.")
+      return
     }
-
-    const quantidadeNum = Number(quantidade);
-    if (quantidade === "" || !Number.isInteger(quantidadeNum) || quantidadeNum < 0) {
-      setErro("Informe uma quantidade inteira maior ou igual a zero.");
-      return;
-    }
-
-    salvarMaterial({ nome: nomeLimpo, valor: valorNum, quantidade: quantidadeNum });
+    salvar({ nome: nomeLimpo, valor: Number(valor), quantidade: Number(quantidade) });
     navigate("/materiais");
   }
 

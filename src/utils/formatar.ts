@@ -62,3 +62,13 @@ export function formatarMoeda(valor?: number): string {
     ? "—"
     : valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
+
+
+export function isN(n) {
+  n.replace(",", ".")
+  if (n === "" || Number.isNaN(n) || n < 0) {
+    return false;
+  } else {
+    return true;
+  }
+}

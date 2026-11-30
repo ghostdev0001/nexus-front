@@ -1,38 +1,33 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import { atualizarMaterial, buscarMaterial } from "../../services/materialStorage.ts";
+import { useNavigate } from "react-router";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
+import type { Material } from "../../types/Material.ts";
+import { useState } from "react";
+import { editar } from "../../services/materialService.ts"
 
 function EditarMaterial() {
   const navigate = useNavigate();
-  const { id = "" } = useParams();
-  const [material] = useState(() => buscarMaterial(id));
+  const m: Material = { nome: "", valor: 0, quantidade: 0 }
+  const [form, setForm] = useState<Material>(m)
 
-  const [nome, setNome] = useState(material?.nome ?? "");
-  const [valor, setValor] = useState(String(material?.valor ?? ""));
-  const [quantidade, setQuantidade] = useState(String(material?.quantidade ?? ""));
-
-  if (!material) {
-    return (
-      <main className="pagina-cadastro">
-        <section className="cartao-cadastro">
-          <Link className="link-voltar" to="/materiais">← Materiais</Link>
-          <p className="lista-vazia">Material não encontrado.</p>
-        </section>
-      </main>
-    );
+  function set<K extends keyof Material>(campo: K, valor: Material[K]) {
+    setForm((atual) => ({ ...atual, [campo]: valor }))
   }
 
-  function handleSubmit(evento: React.FormEvent) {
-    evento.preventDefault();
-    atualizarMaterial(id, { nome: nome.trim(), valor: Number(valor), quantidade: Number(quantidade) });
-    navigate("/materiais");
+
+  async function hnd(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    try {
+      await editar(form);
+      navigate("/materiais");
+    } catch (e) {
+      console.error(e)
+    }
   }
 
   return (
     <main className="pagina-cadastro">
-      <form className="cartao-cadastro" onSubmit={handleSubmit}>
-        <CabecalhoPagina titulo="Editar material" descricao={material.nome} />
+      <form className="cartao-cadastro" onSubmit={hnd}>
+        <CabecalhoPagina titulo="Editar material" />
 
         <div className="campos-cadastro">
           <div className="campo">
@@ -41,8 +36,8 @@ function EditarMaterial() {
               id="material-nome"
               type="text"
               required
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
+              value={form.nome}
+              onChange={(e) => set("nome", e.target.value)}
             />
           </div>
 
@@ -54,8 +49,8 @@ function EditarMaterial() {
               required
               min="0"
               step="0.01"
-              value={valor}
-              onChange={(e) => setValor(e.target.value)}
+              value={form.valor}
+              onChange={(e) => set("valor", Number(e.target.value))}
             />
           </div>
 
@@ -67,8 +62,8 @@ function EditarMaterial() {
               required
               min="0"
               step="1"
-              value={quantidade}
-              onChange={(e) => setQuantidade(e.target.value)}
+              value={form.quantidade}
+              onChange={(e) => set("quantidade", Number(e.target.value))}
             />
           </div>
         </div>

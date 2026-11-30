@@ -94,9 +94,6 @@ function Header() {
         <Link className="brand-logo" to="/" aria-label="Nexus — página inicial">
           <img src="/logo-nexus.png" alt="Nexus" />
         </Link>
-        <span className="brand-descricao">
-          Área do gerente
-        </span>
       </div>
 
       <nav className="operations" aria-label="Menu principal" ref={navRef}>
