@@ -1,41 +1,30 @@
 import type { Cliente } from "../types/Cliente.ts";
+import { api } from "../services/api.ts"
 
 export async function listarClientes(): Promise<Cliente[]> {
   try {
-    const res = await fetch('http://localhost:8080/clientes');
-    const dados = await res.json()
-    return dados;
+    return (await api<Cliente[]>("/clientes")) ?? [];
   } catch (e) {
     console.error(e)
   }
 }
 
-export async function salvar(cliente: Cliente) {
-  await fetch('http://localhost:8080/clientes', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(cliente)
-  })
+export async function salvar(cliente: Cliente): Promise<Cliente> {
+  return api<Cliente>("/clientes", {
+    method: "POST",
+    body: JSON.stringify(cliente),
+  });
 }
 
-export async function editar(cliente: Cliente) {
-  await fetch(`http://localhost:8080/clientes/${cliente.cnpj}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(cliente)
-  })
+export async function editar(cliente: Cliente): Promise<Cliente> {
+  return api<Cliente>(`/clientes/${cliente.cnpj}`, {
+    method: "PATCH",
+    body: JSON.stringify(cliente),
+  });
 }
 
-export async function r(cnpj: string) {
-  await fetch(`http://localhost:8080/clientes/${cnpj}`, {
-    method: 'DELETE',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(cnpj)
-  })
+export async function r(cnpj: string): Promise<void> {
+  await api<void>(`/clientes/${cnpj}`, {
+    method: "DELETE",
+  });
 }

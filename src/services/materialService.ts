@@ -1,43 +1,31 @@
 import type { Material } from "../types/Material.ts";
+import { api } from "../services/api.ts";
 
 export async function lA(): Promise<Material[]> {
   try {
-    const res = await fetch('http://localhost:8080/materiais');
-    const dados = await res.json()
-    return dados;
+    return (await api<Material[]>("/materiais")) ?? [];
   } catch (e) {
-    console.error(e)
+    console.error(e);
+    return [];
   }
 }
 
-
-export async function salvar(material: Material) {
-  await fetch('http://localhost:8080/materiais', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(material)
-  })
+export async function salvar(material: Material): Promise<Material> {
+  return api<Material>("/materiais", {
+    method: "POST",
+    body: JSON.stringify(material),
+  });
 }
 
-export async function r(nome: string) {
-  await fetch(`http://localhost:8080/materiais/${nome}`, {
-    method: 'DELETE',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(nome)
-  })
+export async function editar(material: Material): Promise<Material> {
+  return api<Material>(`/materiais/${encodeURIComponent(material.nome)}`, {
+    method: "PATCH",
+    body: JSON.stringify(material),
+  });
 }
 
-
-export async function editar(material: Material) {
-  await fetch(`http://localhost:8080/materiais/${material.nome}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(material)
-  })
+export async function r(nome: string): Promise<void> {
+  await api<void>(`/materiais/${encodeURIComponent(nome)}`, {
+    method: "DELETE",
+  });
 }

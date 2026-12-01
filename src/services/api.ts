@@ -24,7 +24,7 @@ export class ApiError extends Error {
   }
 }
 
-async function buscarTokenCsrf(): Promise<CsrfResponse> {
+export async function buscarTokenCsrf(): Promise<CsrfResponse> {
   const response = await fetch(`${API_BASE_URL}/auth/csrf`, {
     method: "GET",
     credentials: "include",

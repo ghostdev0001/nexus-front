@@ -26,10 +26,10 @@ function AppRoutes() {
 
       <Route path="/clientes" element={<ListarCliente />} />
       <Route path="/clientes/novo" element={<CadastroCliente />} />
-      <Route path="/clientes/:id/editar" element={<EditarCliente />} />
+      <Route path="/clientes/:cnpj" element={<EditarCliente />} />
       <Route path="/materiais" element={<ListarMaterial />} />
       <Route path="/materiais/novo" element={<CadastroMaterial />} />
-      <Route path="/materiais/:id/editar" element={<EditarMaterial />} />
+      <Route path="/materiais/:nome" element={<EditarMaterial />} />
       <Route path="/pedidos" element={<ListarPedido />} />
       <Route path="/pedidos/novo" element={<CadastroPedido />} />
       <Route path="/pedidos/:id" element={<DetalhePedido />} />
