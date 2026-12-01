@@ -51,11 +51,9 @@ function ListarMaterial() {
                       onClick={() => navigate(`/materiais/${material.nome}`)}>
                       Editar
                     </Botao>
-
                     <Botao
                       variante="perigo"
-                      onClick={() => { r(material.nome) }}
-                    >
+                      onClick={() => { r(material.nome) }}>
                       Remover
                     </Botao>
                   </div>

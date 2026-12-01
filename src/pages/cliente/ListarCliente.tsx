@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Cliente } from "../../types/Cliente.ts";
-import { listarClientes, remover } from "../../services/clienteService.ts";
+import { listarClientes, r } from "../../services/clienteService.ts";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
 import { formatarCnpj, formatarMoeda, formatarTelefone } from "../../utils/formatar.ts";
 
@@ -73,7 +73,7 @@ function ListarCliente() {
 
                         <Botao
                           variante="perigo"
-                          onClick={() => { remover(cliente.cnpj); }}
+                          onClick={() => { r(cliente.cnpj); }}
                         >
                           Remover
                         </Botao>

@@ -30,7 +30,7 @@ export async function editar(cliente: Cliente) {
   })
 }
 
-export async function remover(cnpj: string) {
+export async function r(cnpj: string) {
   await fetch(`http://localhost:8080/clientes/${cnpj}`, {
     method: 'DELETE',
     headers: {

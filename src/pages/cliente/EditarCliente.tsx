@@ -17,7 +17,7 @@ function EditarCliente() {
     return cnpj.replace(/\D/g, "").slice(0, 14);
   }
 
-  async function handleEditar(e: React.SubmitEvent<HTMLFormElement>) {
+  async function hnd(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     try {
       await editar(form);
@@ -29,7 +29,7 @@ function EditarCliente() {
 
   return (
     <main className="pagina-cadastro">
-      <form className="cartao-cadastro" onSubmit={handleEditar}>
+      <form className="cartao-cadastro" onSubmit={hnd}>
         <CabecalhoPagina titulo="Editar cliente" descricao={c.nome} />
 
         <div className="campos-cadastro">

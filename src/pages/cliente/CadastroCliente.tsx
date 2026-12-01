@@ -15,7 +15,7 @@ function CadastroCliente() {
   function digitos(cnpj: string) {
     return cnpj.replace(/\D/g, "").slice(0, 14);
   }
-  function handlePost(e: React.SubmitEvent<HTMLFormElement>) {
+  function hnd(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const dados = new FormData(e.currentTarget);
     const cliente: Cliente = {
@@ -36,7 +36,7 @@ function CadastroCliente() {
     <main className="pagina-cadastro">
       <form
         className="cartao-cadastro"
-        onSubmit={handlePost}
+        onSubmit={hnd}
       >
         <CabecalhoPagina
           titulo="Novo cliente"
