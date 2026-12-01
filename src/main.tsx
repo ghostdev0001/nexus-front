@@ -1,18 +1,22 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './design/tokens.css'
-import './design/componentes.css'
-import './index.css'
-import App from './App.tsx'
-import { BrowserRouter } from 'react-router'
-import { atualizarDadosSalvos } from './services/versaoDados.ts'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
 
-atualizarDadosSalvos()
+import "./design/tokens.css";
+import "./design/componentes.css";
+import "./index.css";
+import App from "./App.tsx";
+import { AuthProvider } from "./contexts/AuthContext.tsx";
+import { atualizarDadosSalvos } from "./services/versaoDados.ts";
 
-createRoot(document.getElementById('root')!).render(
+atualizarDadosSalvos();
+
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
-)
+);
