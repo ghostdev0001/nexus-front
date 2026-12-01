@@ -592,3 +592,111 @@ main {
   color: var(--cor-perigo);
 }
 
+.header-login {
+  margin-left: auto;
+}
+
+/* Login: cartão enxuto inspirado nos cadastros do Nexus e no AuthLab. */
+.pagina-login {
+  display: grid;
+  place-items: center;
+  padding: 40px 20px;
+}
+
+.cartao-login {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-grande);
+  box-shadow: var(--sombra-cartao);
+}
+
+.login-marca {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.login-marca img {
+  display: block;
+  width: 168px;
+  max-width: 100%;
+  height: auto;
+}
+
+.cartao-login .cabecalho-pagina {
+  margin-bottom: 24px;
+}
+
+.campos-login {
+  display: grid;
+  gap: 18px;
+}
+
+.cartao-login .campo input {
+  padding: 13px 14px;
+}
+
+.login-erro {
+  margin: 16px 0 0;
+  padding: 12px;
+  border: 1px solid var(--cor-perigo-borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-perigo-clara);
+  color: var(--cor-perigo);
+  font-size: 14px;
+}
+
+.acoes-login {
+  margin-top: 24px;
+}
+
+.acoes-login .botao {
+  width: 100%;
+}
+
+@media (max-width: 520px) {
+  .pagina-login {
+    padding: 24px 16px;
+  }
+
+  .cartao-login {
+    padding: 26px 20px;
+  }
+}
+
+.header-sessao {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.header-boas-vindas {
+  color: var(--cor-texto-suave);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.header-erro-logout {
+  color: var(--cor-perigo);
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .header-sessao {
+    gap: 8px;
+  }
+
+  .header-boas-vindas {
+    font-size: 12px;
+  }
+}
+
+.header-verificando {
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { Botao, BotaoLink } from "../design/index.ts";
+import { useAuth } from "../contexts/AuthContext.tsx";
 
 interface LinkMenu {
   to: string;
@@ -26,6 +28,18 @@ const menus: Menu[] = [
         links: [
           { to: "/clientes/novo", texto: "Cadastrar cliente" },
           { to: "/clientes", texto: "Listar clientes" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "gerentes",
+    titulo: "Gerentes",
+    grupos: [
+      {
+        links: [
+          { to: "/gerentes/novo", texto: "Cadastrar gerente" },
+          { to: "/gerentes", texto: "Listar gerentes" },
         ],
       },
     ],
@@ -65,7 +79,20 @@ const menus: Menu[] = [
 
 function Header() {
   const [menuAberto, setMenuAberto] = useState<string | null>(null);
+  const [erroLogout, setErroLogout] = useState("");
   const navRef = useRef<HTMLElement>(null);
+  const navigate = useNavigate();
+  const { usuario, sair, carregandoSessao } = useAuth();
+
+  async function handleLogout() {
+    setErroLogout("");
+    try {
+      await sair();
+      navigate("/login", { replace: true });
+    } catch {
+      setErroLogout("Não foi possível encerrar a sessão.");
+    }
+  }
 
   useEffect(() => {
     if (!menuAberto) return;
@@ -94,22 +121,51 @@ function Header() {
         <Link className="brand-logo" to="/" aria-label="Nexus — página inicial">
           <img src="/logo-nexus.png" alt="Nexus" />
         </Link>
-        <span className="brand-descricao">
-          Área do gerente
-        </span>
+        <span className="brand-descricao">Área do gerente</span>
+
+        <div className="header-sessao">
+          {carregandoSessao ? (
+            <span className="header-verificando" role="status">
+              Verificando sessão...
+            </span>
+          ) : usuario ? (
+            <>
+              <span className="header-boas-vindas">
+                Bem-vindo, {usuario.nome}
+              </span>
+              <Botao variante="secundario" onClick={handleLogout}>
+                Sair
+              </Botao>
+            </>
+          ) : (
+            <>
+
+              <BotaoLink to="/login" variante="principal">
+                Entrar
+              </BotaoLink>
+            </>
+          )}
+          {erroLogout && (
+            <span className="header-erro-logout" role="alert">
+              {erroLogout}
+            </span>
+          )}
+        </div>
       </div>
 
       <nav className="operations" aria-label="Menu principal" ref={navRef}>
         <ul className="menu-horizontal">
           {menus.map((menu) => {
             const aberto = menuAberto === menu.id;
+            const submenuId = "submenu-" + menu.id;
+
             return (
               <li key={menu.id} className="menu-item">
                 <button
                   type="button"
                   className="menu-botao"
                   aria-expanded={aberto}
-                  aria-controls={`submenu-${menu.id}`}
+                  aria-controls={submenuId}
                   onClick={() => setMenuAberto(aberto ? null : menu.id)}
                 >
                   {menu.titulo}
@@ -119,11 +175,16 @@ function Header() {
                 </button>
 
                 {aberto && (
-                  <div id={`submenu-${menu.id}`} className="dropdown">
+                  <div id={submenuId} className="dropdown">
                     {menu.grupos.map((grupo, indice) => (
-                      <div key={grupo.titulo ?? indice} className="dropdown-grupo">
+                      <div
+                        key={grupo.titulo ?? indice}
+                        className="dropdown-grupo"
+                      >
                         {grupo.titulo && (
-                          <span className="dropdown-titulo">{grupo.titulo}</span>
+                          <span className="dropdown-titulo">
+                            {grupo.titulo}
+                          </span>
                         )}
                         {grupo.links.map((link) => (
                           <Link
