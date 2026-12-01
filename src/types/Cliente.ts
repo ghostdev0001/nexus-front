@@ -1,14 +1,10 @@
-export type TipoCliente = "vip" | "basico";
+export type TipoCliente = "VIP" | "BASICO";
 
 export interface Cliente {
-  id: string;
   nome: string;
-  telefone: string;
   email: string;
-  tipo: TipoCliente;
-  criadoEm: string;
-  cnpj: number;
-  limiteCredito: number;
+  telefone: string;
+  limite: number;
+  cnpj: string
+  categoria: TipoCliente;
 }
-
-export type NovoCliente = Omit<Cliente, "id" | "criadoEm">;

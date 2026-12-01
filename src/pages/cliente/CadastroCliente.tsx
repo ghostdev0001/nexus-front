@@ -1,46 +1,33 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import type { NovoCliente } from "../../types/Cliente.ts";
-import { salvarCliente } from "../../services/clienteStorage.ts";
+import type { Cliente } from "../../types/Cliente.ts";
+import { salvar } from "../../services/clienteService.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
-import { MENSAGEM_TELEFONE_INVALIDO, mascararTelefone, telefoneValido } from "../../utils/telefone.ts";
-
-const VAZIO: NovoCliente = { nome: "", telefone: "", email: "", tipo: "basico", cnpj: 0, limiteCredito: 0 };
-
-function formatarCnpj(digitos: string): string {
-  return digitos
-    .replace(/^(\d{2})(\d)/, "$1.$2")
-    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
-    .replace(/\.(\d{3})(\d)/, ".$1/$2")
-    .replace(/(\d{4})(\d)/, "$1-$2");
-}
+import { formatarCnpj, formatarTelefone } from "../../utils/formatar.ts";
 
 function CadastroCliente() {
   const navigate = useNavigate();
-  const [form, setForm] = useState<NovoCliente>(VAZIO);
-  const [erro, setErro] = useState("");
-
-  const [cnpj, setCnpj] = useState("");
-
-  function atualizar<K extends keyof NovoCliente>(campo: K, valor: NovoCliente[K]) {
-    setForm((atual) => ({ ...atual, [campo]: valor }));
+  const novo: Cliente = { nome: "", email: "", telefone: "", limite: 0, cnpj: "", categoria: "BASICO" }
+  const [form, setForm] = useState<Cliente>(novo);
+  function set<K extends keyof Cliente>(campo: K, valor: Cliente[K]) {
+    setForm((atual) => ({ ...atual, [campo]: valor }))
   }
-
-  function handleCnpjChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const apenasDigitos = event.target.value.replace(/\D/g, "").slice(0, 14);
-    setCnpj(apenasDigitos);
+  function digitos(cnpj: string) {
+    return cnpj.replace(/\D/g, "").slice(0, 14);
   }
+  function hnd(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const dados = new FormData(e.currentTarget);
+    const cliente: Cliente = {
+      nome: String(dados.get('nome')),
+      email: String(dados.get('email')),
+      telefone: String(dados.get('telefone')),
+      cnpj: String(dados.get('cnpj')),
+      limite: Number(dados.get('limite')),
+      categoria: dados.get('categoria') as Cliente['categoria'],
+    }
 
-  function handleSubmit() {
-    if (!form.nome.trim()) {
-      setErro("Informe o nome do cliente.");
-      return;
-    }
-    if (!telefoneValido(form.telefone)) {
-      setErro(MENSAGEM_TELEFONE_INVALIDO);
-      return;
-    }
-    salvarCliente({ ...form, nome: form.nome.trim(), email: form.email.trim(), cnpj: Number(cnpj), limiteCredito: form.limiteCredito });
+    salvar(cliente)
     navigate("/clientes");
 
   }
@@ -49,10 +36,7 @@ function CadastroCliente() {
     <main className="pagina-cadastro">
       <form
         className="cartao-cadastro"
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSubmit();
-        }}
+        onSubmit={hnd}
       >
         <CabecalhoPagina
           titulo="Novo cliente"
@@ -68,7 +52,7 @@ function CadastroCliente() {
               required
               placeholder="Digite o nome do cliente"
               value={form.nome}
-              onChange={(e) => atualizar("nome", e.target.value)}
+              onChange={(e) => set("nome", e.target.value)}
             />
           </div>
 
@@ -78,10 +62,10 @@ function CadastroCliente() {
               id="cliente-telefone"
               type="tel"
               required
-              placeholder="(00) 00000-0000"
-              value={form.telefone}
-              maxLength={15}
-              onChange={(e) => atualizar("telefone", mascararTelefone(e.target.value))}
+              placeholder="+55 (00) 00000-0000"
+              maxLength={19}
+              value={formatarTelefone(form.telefone)}
+              onChange={(e) => set("telefone", e.target.value.replace(/\D/g, "").slice(0, 13))}
             />
           </div>
 
@@ -94,8 +78,8 @@ function CadastroCliente() {
               inputMode="numeric"
               maxLength={18}
               placeholder="00.000.000/0000-00"
-              value={formatarCnpj(cnpj)}
-              onChange={handleCnpjChange}
+              value={formatarCnpj(form.cnpj)}
+              onChange={(e) => set("cnpj", digitos(e.target.value))}
             />
           </div>
 
@@ -108,8 +92,8 @@ function CadastroCliente() {
               inputMode="decimal"
               placeholder="0,00"
               step="0.01"
-              value={form.limiteCredito || ""}
-              onChange={(e) => atualizar("limiteCredito", parseFloat(e.target.value) || 0)}
+              value={form.limite}
+              onChange={(e) => set("limite", Number(e.target.value))}
             />
           </div>
 
@@ -121,31 +105,28 @@ function CadastroCliente() {
               required
               placeholder="cliente@exemplo.com"
               value={form.email}
-              onChange={(e) => atualizar("email", e.target.value)}
+              onChange={(e) => set("email", e.target.value)}
             />
           </div>
 
           <div className="campo">
-            <label htmlFor="cliente-tipo">Tipo do cliente</label>
+            <label htmlFor="cliente-categoria">Categoria</label>
             <select
-              id="cliente-tipo"
-              value={form.tipo}
-              onChange={(e) => atualizar("tipo", e.target.value as NovoCliente["tipo"])}
+              id="cliente-categoria"
+              value={form.categoria}
+              onChange={(e) => set("categoria", e.target.value as Cliente["categoria"])}
             >
-              <option value="vip">VIP</option>
-              <option value="basico">Básico</option>
+              <option value="VIP">VIP</option>
+              <option value="BASICO">Básico</option>
             </select>
           </div>
         </div>
-
-        {erro && <p className="mensagem-erro">{erro}</p>}
 
         <div className="acoes-cadastro">
           <Botao variante="secundario" onClick={() => navigate("/clientes")}>
             Cancelar
           </Botao>
-
-          <Botao type="submit">
+          <Botao type="submit" onClick={() => salvar(form)}>
             Salvar cliente
           </Botao>
         </div>

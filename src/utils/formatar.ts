@@ -39,3 +39,36 @@ export const NOME_ESTADO_DESCONTO: Record<EstadoDesconto, string> = {
   APROVADA: "Aprovada",
   CANCELADA: "Cancelada",
 };
+
+
+export function formatarCnpj(digitos: string): string {
+  return digitos
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d)/, "$1-$2");
+}
+export function formatarTelefone(digitos: string): string {
+  return digitos
+    .replace(/\D/g, '')
+    .slice(0, 13)
+    .replace(/^(\d{2})(\d{2})/, '+$1 ($2) ')
+    .replace(/^\+(\d{2}) \((\d{2})(\d)/, '+$1 ($2) $3')
+    .replace(/(\d{5})(\d)/, '$1-$2')
+}
+
+export function formatarMoeda(valor?: number): string {
+  return valor == null
+    ? "—"
+    : valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+
+export function isN(n) {
+  n.replace(",", ".")
+  if (n === "" || Number.isNaN(n) || n < 0) {
+    return false;
+  } else {
+    return true;
+  }
+}

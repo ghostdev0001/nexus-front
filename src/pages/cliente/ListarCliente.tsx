@@ -1,51 +1,29 @@
 import { useState } from "react";
 import type { Cliente } from "../../types/Cliente.ts";
-import { listarClientes, removerCliente } from "../../services/clienteStorage.ts";
+import { listarClientes, r } from "../../services/clienteService.ts";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
+import { formatarCnpj, formatarMoeda, formatarTelefone } from "../../utils/formatar.ts";
 
 function ListarCliente() {
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [busca, setBusca] = useState("");
 
-const [clientes, setClientes] = useState<Cliente[]>(listarClientes);
-const [busca, setBusca] = useState("");
-
-const normalizar = (texto?: string | null): string =>
-  (texto ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-
-const termo = normalizar(busca);
-
-const formatarCnpj = (cnpj?: number): string => {
-  if (!cnpj) return "—";
-  return String(cnpj)
-    .padStart(14, "0")
-    .replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
-};
-
-const formatarMoeda = (valor?: number): string =>
-  valor == null
-    ? "—"
-    : valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-const filtrados = clientes.filter(
-  (c) =>
-    normalizar(c.nome).includes(termo) ||
-    normalizar(c.email).includes(termo),
-);
-
-function handleRemover(cliente: Cliente) {
-  removerCliente(cliente.id);
-  setClientes(listarClientes());
+  async function load() {
+    try {
+      const dados = await listarClientes();
+      setClientes(dados);
+    } catch (e) {
+      console.error(e)
+    }
   }
+  load()
 
   return (
     <main className="pagina-lista">
       <section className="cartao-lista">
         <CabecalhoPagina
           titulo="Clientes"
-          descricao="Consulte, busque e gerencie os clientes da carteira."
+          descricao="Consulte, busque e gerencie os clientes."
           acao={<BotaoLink to="/clientes/novo">Novo cliente</BotaoLink>}
         />
 
@@ -54,17 +32,15 @@ function handleRemover(cliente: Cliente) {
           <input
             id="busca-cliente"
             type="search"
-            placeholder="Nome ou email"
+            placeholder="Informe o CNPJ"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
         </div>
 
-        {filtrados.length === 0 ? (
+        {clientes.length === 0 ? (
           <p className="lista-vazia">
-            {clientes.length === 0
-              ? "Nenhum cliente cadastrado ainda."
-              : "Nenhum cliente encontrado para essa busca."}
+            Nenhum cliente cadastrado ainda.
           </p>
         ) : (
           <div className="tabela-wrapper">
@@ -75,34 +51,29 @@ function handleRemover(cliente: Cliente) {
                   <th>CNPJ</th>
                   <th>Telefone</th>
                   <th>Email</th>
-                  <th>Tipo</th>
+                  <th>Categoria</th>
                   <th>Limite de crédito</th>
-                  <th>Cadastrado em</th>
                   <th aria-label="Ações"></th>
                 </tr>
               </thead>
               <tbody>
-                {filtrados.map((cliente) => (
-                  <tr key={cliente.id}>
+                {clientes.map((cliente) => (
+                  <tr key={cliente.cnpj}>
                     <td>{cliente.nome}</td>
                     <td>{formatarCnpj(cliente.cnpj)}</td>
-                    <td>{cliente.telefone || "—"}</td>
-                    <td>{cliente.email || "—"}</td>
-                    <td>
-                      <span className={`etiqueta etiqueta-${cliente.tipo}`}>
-                        {cliente.tipo === "vip" ? "VIP" : "Básico"}
-                      </span>
-                    </td>
-                    <td>{formatarMoeda(cliente.limiteCredito)}</td>
-                    <td>{new Date(cliente.criadoEm).toLocaleDateString("pt-BR")}</td>
+                    <td>{formatarTelefone(cliente.telefone)}</td>
+                    <td>{cliente.email}</td>
+                    <td>{cliente.categoria}</td>
+                    <td>{formatarMoeda(cliente.limite)}</td>
                     <td>
                       <div className="acoes-linha">
-                        <BotaoLink variante="secundario" to={`/clientes/${cliente.id}/editar`}>
+                        <BotaoLink variante="secundario" to={`/clientes/${cliente.cnpj}`}>
                           Editar
                         </BotaoLink>
+
                         <Botao
                           variante="perigo"
-                          onClick={() => handleRemover(cliente)}
+                          onClick={() => { r(cliente.cnpj); }}
                         >
                           Remover
                         </Botao>
@@ -118,5 +89,4 @@ function handleRemover(cliente: Cliente) {
     </main>
   );
 }
-
 export default ListarCliente;

@@ -5,7 +5,7 @@ function Home() {
     <main className="pagina-inicio">
       <CabecalhoPagina
         titulo="Olá!"
-        descricao="Seja bem-vindo(a) ao sistema de gestão de pedidos da nexus!"
+        descricao="Seja bem-vindo(a) ao sistema de gestão de materiais de escritório da nexus!"
       />
     </main>
   );
