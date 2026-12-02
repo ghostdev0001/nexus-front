@@ -1,27 +1,13 @@
-import { useState } from "react";
-import type { EstadoPedido, FormaPagamento, ItemPedido, Pedido } from "../../types/Pedido.ts";
-import { listarPedidos, removerPedido } from "../../services/pedidoStorage.ts";
+import { useEffect, useState } from "react";
+import type { EstadoPedido } from "../../types/Pedido.ts";
+import {
+  listarPedidosCompletos,
+  remover,
+  type ItemDoPedido,
+  type PedidoCompleto,
+} from "../../services/pedidoService.ts";
+import { data, moeda, NOME_ESTADO_PEDIDO } from "../../utils/formatar.ts";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
-
-const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-
-const NOME_ESTADO: Record<EstadoPedido, string> = {
-  APROVADO: "Aprovado",
-  PENDENTE: "Pendente",
-  CANCELADO: "Cancelado",
-};
-
-const NOME_PAGAMENTO: Record<FormaPagamento, string> = {
-  LIMITE: "Limite de crédito",
-  DINHEIRO: "Dinheiro",
-  PIX: "PIX",
-};
-
-function formatarData(data: string): string {
-  if (data.includes("T")) return new Date(data).toLocaleDateString("pt-BR");
-  const [ano, mes, dia] = data.split("-");
-  return `${dia}/${mes}/${ano}`;
-}
 
 const normalizar = (texto?: string | null): string =>
   (texto ?? "")
@@ -30,11 +16,11 @@ const normalizar = (texto?: string | null): string =>
     .toLowerCase()
     .trim();
 
-function ResumoItens({ itens }: { itens: ItemPedido[] }) {
+function ResumoItens({ itens }: { itens: ItemDoPedido[] }) {
   if (itens.length === 0) return <>—</>;
 
   const [primeiro, ...resto] = itens;
-  const texto = (item: ItemPedido) => `${item.quantidade}× ${item.nomeMaterial}`;
+  const texto = (item: ItemDoPedido) => `${item.quantidade}× ${item.nomeMaterial}`;
 
   if (resto.length === 0) {
     return <span className="itens-resumo">{texto(primeiro)}</span>;
@@ -47,8 +33,8 @@ function ResumoItens({ itens }: { itens: ItemPedido[] }) {
         <span className="itens-mais">+{resto.length}</span>
       </summary>
       <ul>
-        {itens.map((item) => (
-          <li key={item.materialId}>{texto(item)}</li>
+        {itens.map((item, i) => (
+          <li key={i}>{texto(item)}</li>
         ))}
       </ul>
     </details>
@@ -56,19 +42,48 @@ function ResumoItens({ itens }: { itens: ItemPedido[] }) {
 }
 
 function ListarPedido() {
-  const [pedidos, setPedidos] = useState<Pedido[]>(listarPedidos);
+  const [pedidos, setPedidos] = useState<PedidoCompleto[]>([]);
   const [busca, setBusca] = useState("");
   const [estado, setEstado] = useState<EstadoPedido | "">("");
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
+  const [recarga, setRecarga] = useState(0);
+
+  useEffect(() => {
+    let componenteAtivo = true;
+
+    listarPedidosCompletos()
+      .then((dados) => {
+        if (componenteAtivo) setPedidos(dados);
+      })
+      .catch((e: unknown) => {
+        if (componenteAtivo) {
+          setErro(e instanceof Error ? e.message : "Não foi possível carregar os pedidos.");
+        }
+      })
+      .finally(() => {
+        if (componenteAtivo) setCarregando(false);
+      });
+
+    return () => {
+      componenteAtivo = false;
+    };
+  }, [recarga]);
 
   const termo = normalizar(busca);
 
   const filtrados = pedidos.filter(
-    (p) => normalizar(p.nomeCliente).includes(termo) && (!estado || p.estadoPedido === estado),
+    (p) => normalizar(p.clienteNome).includes(termo) && (!estado || p.estadoPedido === estado),
   );
 
-  function handleRemover(pedido: Pedido) {
-    removerPedido(pedido.id);
-    setPedidos(listarPedidos());
+  async function handleRemover(pedido: PedidoCompleto) {
+    if (!confirm(`Remover o pedido de "${pedido.clienteNome}"?`)) return;
+    try {
+      await remover(pedido.id);
+      setRecarga((n) => n + 1);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Não foi possível remover o pedido.");
+    }
   }
 
   return (
@@ -107,7 +122,13 @@ function ListarPedido() {
           </div>
         </div>
 
-        {filtrados.length === 0 ? (
+        {carregando ? (
+          <p className="lista-vazia">Carregando pedidos...</p>
+        ) : erro ? (
+          <p className="mensagem-erro" role="alert">
+            {erro}
+          </p>
+        ) : filtrados.length === 0 ? (
           <p className="lista-vazia">
             {pedidos.length === 0
               ? "Nenhum pedido cadastrado ainda."
@@ -121,8 +142,6 @@ function ListarPedido() {
                   <th>Cliente</th>
                   <th>Itens</th>
                   <th>Total</th>
-                  <th>Pagamento</th>
-                  <th>Emissão</th>
                   <th>Vencimento</th>
                   <th>Estado</th>
                   <th aria-label="Ações"></th>
@@ -131,17 +150,15 @@ function ListarPedido() {
               <tbody>
                 {filtrados.map((pedido) => (
                   <tr key={pedido.id}>
-                    <td>{pedido.nomeCliente}</td>
+                    <td>{pedido.clienteNome}</td>
                     <td>
                       <ResumoItens itens={pedido.itens} />
                     </td>
-                    <td>{moeda.format(pedido.valorTotal)}</td>
-                    <td>{NOME_PAGAMENTO[pedido.formaPagamento] ?? "—"}</td>
-                    <td>{pedido.dataEmissao ? formatarData(pedido.dataEmissao) : "—"}</td>
-                    <td>{pedido.dataVencimento ? formatarData(pedido.dataVencimento) : "—"}</td>
+                    <td>{moeda(pedido.valorTotal)}</td>
+                    <td>{data(pedido.dataVencimento)}</td>
                     <td>
                       <span className={`etiqueta etiqueta-${pedido.estadoPedido?.toLowerCase()}`}>
-                        {NOME_ESTADO[pedido.estadoPedido] ?? "—"}
+                        {NOME_ESTADO_PEDIDO[pedido.estadoPedido] ?? "—"}
                       </span>
                     </td>
                     <td>
@@ -149,10 +166,7 @@ function ListarPedido() {
                         <BotaoLink variante="secundario" to={`/pedidos/${pedido.id}`}>
                           Ver detalhes
                         </BotaoLink>
-                        <Botao
-                          variante="perigo"
-                          onClick={() => handleRemover(pedido)}
-                        >
+                        <Botao variante="perigo" onClick={() => handleRemover(pedido)}>
                           Remover
                         </Botao>
                       </div>

@@ -85,3 +85,12 @@ export async function api<T>(
 
   return response.json() as Promise<T>;
 }
+
+export async function listar<T>(path: string): Promise<T[]> {
+  try {
+    return (await api<T[]>(path)) ?? [];
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) return [];
+    throw e;
+  }
+}
