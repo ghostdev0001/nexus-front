@@ -6,7 +6,7 @@ import { editar } from "../../services/materialService.ts"
 
 function EditarMaterial() {
   const navigate = useNavigate();
-  const m: Material = { nome: "", valor: 0, quantidade: 0 }
+  const m: Material = { nome: "", valor: 0, estoque: 0 }
   const [form, setForm] = useState<Material>(m)
 
   function set<K extends keyof Material>(campo: K, valor: Material[K]) {
@@ -55,15 +55,15 @@ function EditarMaterial() {
           </div>
 
           <div className="campo">
-            <label htmlFor="material-quantidade">Quantidade</label>
+            <label htmlFor="material-estoque">Estoque</label>
             <input
-              id="material-quantidade"
+              id="material-estoque"
               type="number"
               required
               min="0"
               step="1"
-              value={form.quantidade}
-              onChange={(e) => set("quantidade", Number(e.target.value))}
+              value={form.estoque}
+              onChange={(e) => set("estoque", Number(e.target.value))}
             />
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
 import type { Material } from "../../types/Material.ts";
@@ -16,7 +16,10 @@ function ListarMaterial() {
       console.error(e)
     }
   }
-  load()
+
+  useEffect(() => {
+    load()
+  }, [])
 
   return (
 
@@ -44,7 +47,7 @@ function ListarMaterial() {
               <tr key={material.nome}>
                 <td>{material.nome}</td>
                 <td>{material.valor}</td>
-                <td>{material.quantidade}</td>
+                <td>{material.estoque}</td>
                 <td>
                   <div className="acoes-linha">
                     <Botao variante="secundario"

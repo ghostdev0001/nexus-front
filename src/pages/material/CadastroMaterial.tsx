@@ -8,20 +8,20 @@ function CadastroMaterial() {
   const navigate = useNavigate()
   const [nome, setNome] = useState("");
   const [valor, setValor] = useState("");
-  const [quantidade, setQuantidade] = useState("");
+  const [estoque, setEstoque] = useState("");
   const [erro, setErro] = useState("");
 
-  function handleSubmit() {
+  function hnd() {
     const nomeLimpo = nome.trim();
     if (!nomeLimpo) {
       setErro("Informe o nome do material.");
       return;
     }
-    if (!(isN(valor) || isN(quantidade))) {
+    if (!(isN(valor) || !isN(estoque))) {
       setErro("Informe números válidos.")
       return
     }
-    salvar({ nome: nomeLimpo, valor: Number(valor), quantidade: Number(quantidade) });
+    salvar({ nome: nomeLimpo, valor: Number(valor), estoque: Number(estoque) });
     navigate("/materiais");
   }
 
@@ -31,12 +31,12 @@ function CadastroMaterial() {
         className="cartao-cadastro"
         onSubmit={(e) => {
           e.preventDefault();
-          handleSubmit();
+          hnd();
         }}
       >
         <CabecalhoPagina
           titulo="Novo material"
-          descricao="Informe o nome, o preço unitário e a quantidade em estoque."
+          descricao="Informe o nome, o preço unitário e a estoque em estoque."
         />
 
         <div className="campos-cadastro">
@@ -67,16 +67,16 @@ function CadastroMaterial() {
           </div>
 
           <div className="campo">
-            <label htmlFor="material-quantidade">Quantidade</label>
+            <label htmlFor="material-estoque">Estoque</label>
             <input
-              id="material-quantidade"
+              id="material-estoque"
               type="number"
               required
               placeholder="0"
               min="0"
               step="1"
-              value={quantidade}
-              onChange={(e) => setQuantidade(e.target.value)}
+              value={estoque}
+              onChange={(e) => setEstoque(e.target.value)}
             />
           </div>
         </div>
@@ -84,7 +84,8 @@ function CadastroMaterial() {
         {erro && <p className="mensagem-erro">{erro}</p>}
 
         <div className="acoes-cadastro">
-          <Botao variante="secundario" onClick={() => navigate("/materiais")}>
+          <Botao variante="secundario"
+            onClick={() => navigate("/materiais")}>
             Cancelar
           </Botao>
 
