@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { EstadoDesconto } from "../../types/Desconto.ts";
+import { useAuth } from "../../contexts/AuthContext.tsx";
 import { decidir, listarDescontos, type Solicitacao } from "../../services/descontoService.ts";
 import { listarPedidosCompletos, type PedidoCompleto } from "../../services/pedidoService.ts";
 import { data, moeda, NOME_ESTADO_DESCONTO } from "../../utils/formatar.ts";
@@ -7,6 +8,8 @@ import { aplicarDesconto } from "../../utils/desconto.ts";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
 
 function ListarDesconto() {
+  const { usuario } = useAuth();
+  const podeAprovar = usuario?.role === "GERENTE" || usuario?.role === "ADMIN";
   const [descontos, setDescontos] = useState<Solicitacao[]>([]);
   const [pedidos, setPedidos] = useState<PedidoCompleto[]>([]);
   const [estado, setEstado] = useState<EstadoDesconto | "">("PENDENTE");
@@ -143,12 +146,14 @@ function ListarDesconto() {
                       <td>
                         {desconto.estadoSolicitacao === "PENDENTE" && (
                           <div className="acoes-linha">
-                            <Botao
-                              variante="sucesso"
-                              onClick={() => handleAlterar(desconto, "APROVADA")}
-                            >
-                              Aprovar
-                            </Botao>
+                            {podeAprovar && (
+                              <Botao
+                                variante="sucesso"
+                                onClick={() => handleAlterar(desconto, "APROVADA")}
+                              >
+                                Aprovar
+                              </Botao>
+                            )}
                             <Botao
                               variante="perigo"
                               onClick={() => handleAlterar(desconto, "CANCELADA")}
