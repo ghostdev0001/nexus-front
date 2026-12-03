@@ -1,7 +1,6 @@
 import type { EstadoDesconto } from "../types/Desconto.ts";
 import { api, listar } from "./api.ts";
 
-/** A API aceita no máximo 10% de desconto por solicitação. */
 export const PERCENTUAIS_DESCONTO = [5, 10] as const;
 export type PercentualDesconto = (typeof PERCENTUAIS_DESCONTO)[number];
 
@@ -24,7 +23,7 @@ export interface NovaSolicitacao {
   justificativa: string;
 }
 
-/** Data e hora local no formato do LocalDateTime do Java (sem fuso). */
+
 function agoraLocal(): string {
   const d = new Date();
   const dois = (n: number) => String(n).padStart(2, "0");
@@ -45,7 +44,6 @@ export function salvar(solicitacao: NovaSolicitacao): Promise<Solicitacao> {
   });
 }
 
-/** Aprova ou cancela a solicitação, registrando a data da decisão. */
 export function decidir(
   id: number,
   estadoSolicitacao: Exclude<EstadoDesconto, "PENDENTE">,
@@ -56,7 +54,7 @@ export function decidir(
   });
 }
 
-/** Um pedido só pode ter uma solicitação ativa (pendente ou aprovada) por vez. */
+
 export function temSolicitacaoAtiva(pedidoId: number, descontos: Solicitacao[]): boolean {
   return descontos.some((d) => d.pedidoId === pedidoId && d.estadoSolicitacao !== "CANCELADA");
 }

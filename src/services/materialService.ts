@@ -17,8 +17,11 @@ export async function salvar(material: Material): Promise<Material> {
   });
 }
 
-export async function editar(material: Material): Promise<Material> {
-  return api<Material>(`/materiais/${encodeURIComponent(material.nome)}`, {
+export async function editar(
+  material: Material,
+  nomeOriginal: string = material.nome,
+): Promise<Material> {
+  return api<Material>(`/materiais/${encodeURIComponent(nomeOriginal)}`, {
     method: "PATCH",
     body: JSON.stringify(material),
   });

@@ -64,11 +64,15 @@ export function formatarMoeda(valor?: number): string {
 }
 
 
-export function isN(n) {
-  n.replace(",", ".")
-  if (n === "" || Number.isNaN(n) || n < 0) {
-    return false;
-  } else {
-    return true;
-  }
+export function paraNumero(n: string): number {
+  return n.trim() === "" ? NaN : Number(n.replace(",", "."));
+}
+
+export function isN(n: string): boolean {
+  const valor = paraNumero(n);
+  return Number.isFinite(valor) && valor >= 0;
+}
+
+export function quantidade(valor?: number | null): string {
+  return valor == null ? "—" : valor.toLocaleString("pt-BR");
 }

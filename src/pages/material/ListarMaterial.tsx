@@ -1,22 +1,37 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Botao, BotaoLink, CabecalhoPagina } from "../../design/index.ts";
 import type { Material } from "../../types/Material.ts";
 import { lA, r } from "../../services/materialService.ts";
+import { moeda, quantidade } from "../../utils/formatar.ts";
 
 function ListarMaterial() {
   const navigate = useNavigate()
   const [materiais, setMateriais] = useState<Material[]>([]);
+  const [recarga, setRecarga] = useState(0);
 
-  async function load() {
+  useEffect(() => {
+    let componenteAtivo = true;
+
+    lA()
+      .then((dados) => {
+        if (componenteAtivo) setMateriais(dados);
+      })
+      .catch((e: unknown) => console.error(e));
+
+    return () => {
+      componenteAtivo = false;
+    };
+  }, [recarga]);
+
+  async function remover(nome: string) {
     try {
-      const dados = await lA();
-      setMateriais(dados);
+      await r(nome);
+      setRecarga((n) => n + 1);
     } catch (e) {
       console.error(e)
     }
   }
-  load()
 
   return (
 
@@ -43,17 +58,17 @@ function ListarMaterial() {
             {materiais.map((material) => (
               <tr key={material.nome}>
                 <td>{material.nome}</td>
-                <td>{material.valor}</td>
-                <td>{material.quantidade}</td>
+                <td>{moeda(material.valor)}</td>
+                <td>{quantidade(material.quantidade)}</td>
                 <td>
                   <div className="acoes-linha">
                     <Botao variante="secundario"
-                      onClick={() => navigate(`/materiais/${material.nome}`)}>
+                      onClick={() => navigate(`/materiais/${encodeURIComponent(material.nome)}`)}>
                       Editar
                     </Botao>
                     <Botao
                       variante="perigo"
-                      onClick={() => { r(material.nome) }}>
+                      onClick={() => remover(material.nome)}>
                       Remover
                     </Botao>
                   </div>

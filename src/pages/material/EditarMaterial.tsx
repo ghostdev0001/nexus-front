@@ -1,13 +1,33 @@
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
 import type { Material } from "../../types/Material.ts";
-import { useState } from "react";
-import { editar } from "../../services/materialService.ts"
+import { useEffect, useState } from "react";
+import { editar, lA } from "../../services/materialService.ts"
 
 function EditarMaterial() {
   const navigate = useNavigate();
+  const { nome: nomeOriginal = "" } = useParams();
   const m: Material = { nome: "", valor: 0, quantidade: 0 }
   const [form, setForm] = useState<Material>(m)
+  const [erro, setErro] = useState("");
+
+  useEffect(() => {
+    let componenteAtivo = true;
+
+    lA().then((dados) => {
+      if (!componenteAtivo) return;
+      const material = dados.find((item) => item.nome === nomeOriginal);
+      if (material) {
+        setForm(material);
+      } else {
+        setErro("Material não encontrado.");
+      }
+    });
+
+    return () => {
+      componenteAtivo = false;
+    };
+  }, [nomeOriginal]);
 
   function set<K extends keyof Material>(campo: K, valor: Material[K]) {
     setForm((atual) => ({ ...atual, [campo]: valor }))
@@ -17,17 +37,18 @@ function EditarMaterial() {
   async function hnd(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     try {
-      await editar(form);
+      await editar({ ...form, nome: form.nome.trim() }, nomeOriginal);
       navigate("/materiais");
     } catch (e) {
       console.error(e)
+      setErro("Não foi possível salvar as alterações.");
     }
   }
 
   return (
     <main className="pagina-cadastro">
       <form className="cartao-cadastro" onSubmit={hnd}>
-        <CabecalhoPagina titulo="Editar material" />
+        <CabecalhoPagina titulo="Editar material" descricao={nomeOriginal} />
 
         <div className="campos-cadastro">
           <div className="campo">
@@ -67,6 +88,8 @@ function EditarMaterial() {
             />
           </div>
         </div>
+
+        {erro && <p className="mensagem-erro">{erro}</p>}
 
         <div className="acoes-cadastro">
           <Botao variante="secundario" onClick={() => navigate("/materiais")}>

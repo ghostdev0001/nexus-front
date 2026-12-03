@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { salvar } from "../../services/materialService.ts";
 import { Botao, CabecalhoPagina } from "../../design/index.ts";
-import { isN } from "../../utils/formatar.ts";
+import { isN, paraNumero } from "../../utils/formatar.ts";
 
 function CadastroMaterial() {
   const navigate = useNavigate()
@@ -11,18 +11,23 @@ function CadastroMaterial() {
   const [quantidade, setQuantidade] = useState("");
   const [erro, setErro] = useState("");
 
-  function handleSubmit() {
+  async function handleSubmit() {
     const nomeLimpo = nome.trim();
     if (!nomeLimpo) {
       setErro("Informe o nome do material.");
       return;
     }
-    if (!(isN(valor) || isN(quantidade))) {
-      setErro("Informe números válidos.")
-      return
+    if (!(isN(valor) && isN(quantidade))) {
+      setErro("Informe números válidos.");
+      return;
     }
-    salvar({ nome: nomeLimpo, valor: Number(valor), quantidade: Number(quantidade) });
-    navigate("/materiais");
+    try {
+      await salvar({ nome: nomeLimpo, valor: paraNumero(valor), quantidade: paraNumero(quantidade) });
+      navigate("/materiais");
+    } catch (e) {
+      console.error(e);
+      setErro("Não foi possível salvar o material.");
+    }
   }
 
   return (
