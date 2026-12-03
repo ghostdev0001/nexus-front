@@ -50,9 +50,18 @@ export function decidir(
   id: number,
   estadoSolicitacao: Exclude<EstadoDesconto, "PENDENTE">,
 ): Promise<Solicitacao> {
+  const dataDecisao = agoraLocal();
+
+  if (estadoSolicitacao === "APROVADA") {
+    return api<Solicitacao>(`/solicitacoes/${id}/aprovar`, {
+      method: "PATCH",
+      body: JSON.stringify({ dataDecisao }),
+    });
+  }
+
   return api<Solicitacao>(`/solicitacoes/${id}`, {
     method: "PATCH",
-    body: JSON.stringify({ estadoSolicitacao, dataDecisao: agoraLocal() }),
+    body: JSON.stringify({ estadoSolicitacao, dataDecisao }),
   });
 }
 

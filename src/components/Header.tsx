@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Botao, BotaoLink } from "../design/index.ts";
 import { useAuth } from "../contexts/AuthContext.tsx";
+import type { Role } from "../types/Auth.ts";
 
 interface LinkMenu {
   to: string;
@@ -77,12 +78,33 @@ const menus: Menu[] = [
   },
 ];
 
+function menusPorRole(role: Role | undefined): Menu[] {
+  if (!role) return [];
+
+  return menus
+    .map((menu) => ({
+      ...menu,
+      grupos: menu.grupos
+        .map((grupo) => ({
+          ...grupo,
+          links: grupo.links.filter((link) => {
+            if (link.to === "/gerentes/novo") return role === "ADMIN";
+            if (link.to === "/materiais/novo") return role !== "VENDEDOR";
+            return true;
+          }),
+        }))
+        .filter((grupo) => grupo.links.length > 0),
+    }))
+    .filter((menu) => menu.grupos.length > 0);
+}
+
 function Header() {
   const [menuAberto, setMenuAberto] = useState<string | null>(null);
   const [erroLogout, setErroLogout] = useState("");
   const navRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
   const { usuario, sair, carregandoSessao } = useAuth();
+  const menusVisiveis = menusPorRole(usuario?.role);
 
   async function handleLogout() {
     setErroLogout("");
@@ -121,7 +143,13 @@ function Header() {
         <Link className="brand-logo" to="/" aria-label="Nexus — página inicial">
           <img src="/logo-nexus.png" alt="Nexus" />
         </Link>
-        <span className="brand-descricao">Área do gerente</span>
+        <span className="brand-descricao">
+          {usuario?.role === "ADMIN"
+            ? "Área administrativa"
+            : usuario?.role === "VENDEDOR"
+              ? "Área do vendedor"
+              : "Área do gerente"}
+        </span>
 
         <div className="header-sessao">
           {carregandoSessao ? (
@@ -155,7 +183,7 @@ function Header() {
 
       <nav className="operations" aria-label="Menu principal" ref={navRef}>
         <ul className="menu-horizontal">
-          {menus.map((menu) => {
+          {menusVisiveis.map((menu) => {
             const aberto = menuAberto === menu.id;
             const submenuId = "submenu-" + menu.id;
 

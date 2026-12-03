@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../../contexts/AuthContext.tsx";
 import { BotaoLink, CabecalhoPagina } from "../../design/index.ts";
 import { listarGerentes } from "../../services/gerenteService.ts";
 import type { Gerente } from "../../types/Gerente.ts";
@@ -18,6 +19,9 @@ function formatarCpf(cpf: string): string {
 }
 
 function ListarGerente() {
+  const { usuario } = useAuth();
+  const podeCadastrarGerente = usuario?.role === "ADMIN";
+  const podeEditarGerente = usuario?.role === "ADMIN";
   const [gerentes, setGerentes] = useState<Gerente[]>([]);
   const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(true);
@@ -63,7 +67,11 @@ function ListarGerente() {
         <CabecalhoPagina
           titulo="Gerentes"
           descricao="Consulte e gerencie os usuários com perfil de gerente."
-          acao={<BotaoLink to="/gerentes/novo">Novo gerente</BotaoLink>}
+          acao={
+            podeCadastrarGerente ? (
+              <BotaoLink to="/gerentes/novo">Novo gerente</BotaoLink>
+            ) : undefined
+          }
         />
 
         <div className="campo">
@@ -98,7 +106,7 @@ function ListarGerente() {
                   <th>CPF</th>
                   <th>Telefone</th>
                   <th>E-mail</th>
-                  <th aria-label="Ações"></th>
+                  {podeEditarGerente && <th aria-label="Ações"></th>}
                 </tr>
               </thead>
 
@@ -109,16 +117,18 @@ function ListarGerente() {
                     <td>{formatarCpf(gerente.cpf)}</td>
                     <td>{gerente.telefone || "—"}</td>
                     <td>{gerente.email || "—"}</td>
-                    <td>
-                      <div className="acoes-linha">
-                        <BotaoLink
-                          variante="secundario"
-                          to={`/gerentes/${encodeURIComponent(gerente.cpf)}/editar`}
-                        >
-                          Editar
-                        </BotaoLink>
-                      </div>
-                    </td>
+                    {podeEditarGerente && (
+                      <td>
+                        <div className="acoes-linha">
+                          <BotaoLink
+                            variante="secundario"
+                            to={"/gerentes/" + encodeURIComponent(gerente.cpf) + "/editar"}
+                          >
+                            Editar
+                          </BotaoLink>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
